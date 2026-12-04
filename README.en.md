@@ -1,24 +1,30 @@
-# elink2-web
+# elink-web
 
-> 2026-12-03 hardening: ordinary operations cannot write the boot region. Menu and complete boot verification are mandatory. See [Safety and backups](docs/SAFETY.md). Build: `2026-12-03-hardening-2`.
+Use online: **[https://gbaelink.com](https://gbaelink.com)**
+
+Repository: [slipperstree/elink-web](https://github.com/slipperstree/elink-web) · Feedback: [Issues](https://github.com/slipperstree/elink-web/issues)
+
+Independently maintained by MangoLoveCarrot (slipperstree), based on knktc's [elink2-web](https://github.com/knktc/elink2-web), with Git history and copyright notices preserved. The existing [contribution fork](https://github.com/slipperstree/elink2-web) and [upstream PR #2](https://github.com/knktc/elink2-web/pull/2) remain available for upstream contributions. Releases of this site do not depend on upstream merges.
+
+> Independently maintained from the 2026-12-03 hardened version: ordinary operations cannot write the boot region. Menu and complete boot verification are mandatory. See [Safety and backups](docs/SAFETY.md). Build: `2026-12-05-independent-1`.
 
 *[English](README.en.md) | [简体中文](README.md)*
 
 Keep your old elink / elink2 flash cart going — flash GBA games from your browser.
 
-## Why I built this
+## Origins and independent maintenance
 
-I recently dug out my Game Boy Micro (GBM) and the elink2 flash cart I used back in the day, hoping to revisit some classic games. I soon found that the cart had long been discontinued, with little discussion or documentation online and no usable driver I could find for macOS.
+The original author, knktc, built the first WebUSB tool to keep using an elink2 flash cart with a Game Boy Micro (GBM) on macOS, using Codex to analyze the original Windows software.
 
-With help from AI, I had Codex analyze the original elink2 Windows software. Using that analysis and the few software screenshots I could find online, I gradually put together this web tool.
+This maintained version adds gen-1 elink profiles, write-boundary protections, full boot/menu verification, automatic browser backups, and USB session recovery.
 
-I can now keep using my old cart on macOS. I hope this helps others who still have an elink2 tucked away, too.
+The current maintainer owns a gen-1 cart and has verified a Mits512M V3.39C on Windows with Chrome. The macOS/elink2 results below come from the original project; they are not new gen-2 tests by this maintainer.
 
-![My old elink2 flash cart](assets/images/elink2-cart.webp)
+![The original project's elink2 flash cart](assets/images/elink2-cart.webp)
 
-Later I tried the original elink cart I also had. It speaks the same USB protocol as elink2 and only differs in card type, ROM end and boot image, so the tool gained a small profile layer and now works with gen-1 elink carts as well.
+Gen-1 elink and elink2 use the same USB framing but differ in model, ROM end and SHOW initialization resources, so the tool selects a profile for each supported model.
 
-![My original elink (gen 1) flash cart](assets/images/elink1-cart.webp)
+![An original elink (gen 1) flash cart](assets/images/elink1-cart.webp)
 
 ## Supported carts
 
@@ -93,6 +99,12 @@ npm test
 npm run build
 npm run preview
 ```
+
+### Automatic deployment and upstream contributions
+
+Cloudflare Pages project `elink-tool` deploys this repository's `main` branch using `npm test && npm run build`, with `dist` as its output directory. The production URL is [https://gbaelink.com](https://gbaelink.com); [https://elink-tool.pages.dev](https://elink-tool.pages.dev) remains available as an alternate URL.
+
+Development, feedback and releases are managed here. Select reusable fixes for the contribution branch in `slipperstree/elink2-web` when opening upstream PRs, keeping this site's domain and maintainer information out of upstream changes.
 
 ### Current write boundaries
 

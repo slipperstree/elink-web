@@ -130,7 +130,7 @@ function render() {
       <div class="header-actions"><span class="connection ${state.snapshot ? "online" : ""}"><i></i>${label(state.snapshot ? "connected" : "disconnected")}</span>
       <select id="language" aria-label="${label("language")}"><option value="zh" ${getLocale() === "zh" ? "selected" : ""}>中文</option><option value="en" ${getLocale() === "en" ? "selected" : ""}>English</option></select>
       ${state.snapshot ? `<button class="quiet" id="disconnect" ${state.busy ? "disabled" : ""}>${label("disconnect")}</button>` : ""}
-      <a class="github-link" href="https://github.com/knktc/elink2-web" target="_blank" rel="noopener noreferrer" aria-label="${label("githubLink")}" title="${label("githubLink")}"><img src="/github.svg" width="20" height="20" alt=""><span>GitHub</span></a></div></header>
+      <a class="github-link" href="https://github.com/slipperstree/elink-web" target="_blank" rel="noopener noreferrer" aria-label="${label("githubLink")}" title="${label("githubLink")}"><img src="/github.svg" width="20" height="20" alt=""><span>GitHub</span></a></div></header>
     <main>
       ${!supported ? `<p class="notice compatibility-notice" role="alert">${label("unsupported")}</p>` : ""}
       ${state.snapshot ? dashboard() : connection()}
@@ -141,7 +141,7 @@ function render() {
         ${state.boot ? `<button class="secondary" id="boot-backup">${label("bootBackup")}</button>` : ""}
         <button class="secondary" id="saved-backup">${label("savedBackup")}</button>
         <button class="secondary" id="logs">${label("logs")}</button></div><p class="muted small">${label("local")}</p></details>
-    </main><footer>${label("source")} <span class="small">${buildId}</span> <span class="footer-credit">· by <a href="${getLocale() === "en" ? "https://knktc.com/en/" : "https://knktc.com"}" target="_blank" rel="noopener noreferrer">knktc</a></span></footer><dialog id="operation-dialog" aria-labelledby="dialog-title"></dialog>`;
+    </main><footer>${label("source")} <span class="small">${buildId}</span> <span class="footer-credit">· ${label("maintainedBy")} <a href="https://github.com/slipperstree/elink-web" target="_blank" rel="noopener noreferrer">MangoLoveCarrot</a> · ${label("originalBy")} <a href="https://github.com/knktc/elink2-web" target="_blank" rel="noopener noreferrer">knktc</a></span></footer><dialog id="operation-dialog" aria-labelledby="dialog-title"></dialog>`;
   document.querySelector("#language").onchange = (event) => {
     setLocale(event.target.value);
     render();

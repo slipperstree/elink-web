@@ -2,7 +2,9 @@ const messages = {
   en: {
     tagline: "Keep your old elink / elink2 flash cart going.",
     language: "Language",
-    githubLink: "View elink / elink2 on GitHub",
+    githubLink: "View elink-web on GitHub",
+    maintainedBy: "maintained by",
+    originalBy: "original project by",
     disconnected: "Not connected",
     connected: "USB ONLINE",
     connectTitle: "Let’s connect your elink / elink2",
@@ -170,7 +172,9 @@ const messages = {
   zh: {
     tagline: "让老 elink / elink2 烧录卡继续用起来。",
     language: "语言",
-    githubLink: "在 GitHub 上查看 elink / elink2",
+    githubLink: "在 GitHub 上查看 elink-web",
+    maintainedBy: "维护者",
+    originalBy: "原项目作者",
     disconnected: "未连接",
     connected: "USB ONLINE",
     connectTitle: "连接你的 elink / elink2 卡带",

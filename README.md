@@ -1,25 +1,31 @@
-# elink2-web
+# elink-web
 
-> 2026-12-03 加固版：普通业务禁止写引导区；非法计划在 USB 写入前被拒绝；菜单和完整引导强制校验。详见 [保护与备份说明](docs/SAFETY.md)。构建标识 `2026-12-03-hardening-2`。
+在线使用：**[https://gbaelink.com](https://gbaelink.com)**
+
+项目仓库：[slipperstree/elink-web](https://github.com/slipperstree/elink-web) · 问题反馈：[Issues](https://github.com/slipperstree/elink-web/issues)
+
+本仓库由 MangoLoveCarrot（slipperstree）独立维护，基于 knktc 的 [elink2-web](https://github.com/knktc/elink2-web) 继续开发，保留原有 Git 历史和版权声明。原来的 [贡献 fork](https://github.com/slipperstree/elink2-web) 和 [上游 PR #2](https://github.com/knktc/elink2-web/pull/2) 继续用于向原项目贡献；本站发布不依赖上游合并。
+
+> 基于 2026-12-03 加固版独立维护：普通业务禁止写引导区；非法计划在 USB 写入前被拒绝；菜单和完整引导强制校验。详见 [保护与备份说明](docs/SAFETY.md)。构建标识 `2026-12-05-independent-1`。
 
 
 *[English](README.en.md) | [简体中文](README.md)*
 
 让老 elink / elink2 烧录卡继续用起来，在浏览器里烧录 GBA 游戏。
 
-## 为什么做这个工具
+## 项目来源与独立维护
 
-最近，我翻出了自己的 Game Boy Micro（GBM）和当年使用的 elink2 烧录卡，想重温一下经典游戏。这才发现，这款烧录卡早已停产，网上相关的讨论和资料也不多，在 macOS 上更是找不到可用的驱动。
+原作者 knktc 为了在 macOS 上继续使用自己的 Game Boy Micro（GBM）和 elink2 烧录卡，借助 Codex 分析原版 Windows 程序，开发了最初的 WebUSB 工具。
 
-于是，我借助 AI，让 Codex 分析原版 elink2 的 Windows 程序，再参考网上零星的软件截图，一点点做出了这个 Web 工具。
+本维护版本在此基础上增加 elink 1 代型号配置、写入边界保护、完整引导与菜单校验、浏览器自动备份以及 USB 会话恢复。
 
-现在，我在 macOS 上也能继续使用这张老卡了。希望这个工具也能帮到同样还留着 elink2 烧录卡的人。
+当前维护者持有 elink 1 代卡；Windows + Chrome 下的 Mits512M V3.39C 已实机验证。下文 macOS / elink2 的测试结果来自原项目，不代表当前维护者重新完成了二代实测。
 
-![当年使用的 elink2 烧录卡](assets/images/elink2-cart.webp)
+![原项目展示的 elink2 烧录卡](assets/images/elink2-cart.webp)
 
-后来，我又把手里的 elink 1 代卡拿出来试了试。1 代与 elink2 使用同一套 USB 协议，只是型号、ROM 结束地址和初始化镜像不同，于是这个工具增加了按型号配置的 profile 层，现在 1 代卡也能直接读写。
+elink 1 代与 elink2 使用相同的 USB 协议帧，但型号、ROM 结束地址和 SHOW 初始化资源有所不同，因此工具按型号选择对应配置。
 
-![手中的 elink1（1 代）烧录卡](assets/images/elink1-cart.webp)
+![elink1（1 代）烧录卡](assets/images/elink1-cart.webp)
 
 ## 支持的卡带
 
@@ -92,6 +98,12 @@ npm test
 npm run build
 npm run preview
 ```
+
+### 自动部署与上游贡献
+
+Cloudflare Pages 项目 `elink-tool` 从本仓库的 `main` 分支部署，运行 `npm test && npm run build`，输出目录为 `dist`。正式地址为 [https://gbaelink.com](https://gbaelink.com)，备用地址为 [https://elink-tool.pages.dev](https://elink-tool.pages.dev)。
+
+日常开发、问题反馈和发布在本仓库进行。需要贡献给上游的通用改动，再单独挑选到 `slipperstree/elink2-web` 的贡献分支提交 PR，避免将本站域名和维护者信息带入上游。
 
 ### 当前写入范围与限制
 
