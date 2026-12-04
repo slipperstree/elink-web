@@ -51,6 +51,18 @@ elink 1 代与 elink2 使用相同的 USB 协议帧，但型号、ROM 结束地�
 
 目前支持展示卡带存储分布图、查看游戏列表、新增游戏、替换游戏，以及删除选中游戏及其后的全部游戏（删除到末尾）。
 
+### Windows：WebUSB 中没有烧录卡设备
+
+如果浏览器的 USB 设备选择器中没有你的烧录卡，请先使用 **Zadig 安装 WinUSB 驱动**。仅 Windows 需要这一步；macOS 和 Linux 不使用 Zadig。
+
+1. 从 [Zadig 官网](https://zadig.akeo.ie/) 下载并运行 `.exe`，允许管理员权限。Zadig 无需另外安装。
+2. 将烧录卡插入 GBA、打开电源，并把卡带的 Mini-USB 接口连接电脑。在 Zadig 中选择 **Options → List All Devices**。
+3. 从列表中选择烧录卡，核对 **USB ID：VID `3998`、PID `5893`（十六进制）**。名称可能是 `Unknown device`。**编号不符就停止，不要选择键盘、鼠标、USB Hub 或其他设备。**
+4. 将右侧目标驱动选择为 **WinUSB**，点击 **Install Driver** 或 **Replace Driver**，等待安装成功。
+5. 关闭 Zadig，断开 USB，关闭并重新打开 GBA 电源，再连接 USB。在桌面版 Chrome 中刷新本页，重新选择烧录卡。
+
+这一步更换的是 Windows 驱动，不会烧写卡带 ROM；原厂 Windows 工具可能需要恢复原驱动后才能使用。如果 Zadig 也看不到烧录卡，请先检查供电及 USB 数据线，不要给其他设备替换驱动。另见 [Zadig 官方使用说明](https://github.com/pbatard/libwdi/wiki/Zadig)。
+
 ### 浏览器兼容性与测试情况
 
 以下环境已进行实机测试，工作正常：

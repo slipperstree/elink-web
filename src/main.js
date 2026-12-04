@@ -253,6 +253,11 @@ function connection() {
           <p class="direct">${label("directHint")} <button class="text-button" data-connect="direct" ${!supported ? "disabled" : ""}>${label("direct")}</button></p>
           <p class="picker-note">${label("pickerBody")}</p>`
       }
+      <details class="driver-help"><summary>${label("driverTitle")}</summary><div class="driver-help-body"><p>${label("driverIntro")}</p><ol>
+        <li><a href="https://zadig.akeo.ie/" target="_blank" rel="noopener noreferrer">${label("driverDownload")}</a><br>${label("driverRun")}</li>
+        <li>${label("driverSelect")}</li><li><strong>${label("driverId")}</strong></li>
+        <li>${label("driverInstall")}</li><li>${label("driverRetry")}</li>
+      </ol><p class="small">${label("driverCaution")}</p></div></details>
     </section></section>`;
 }
 

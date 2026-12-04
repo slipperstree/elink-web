@@ -236,6 +236,34 @@ footer {
 .steps .completed {
   color: #54836c;
 }
+.driver-help {
+  margin-top: 24px;
+  padding: 16px 20px;
+  border: 1px solid #e4def2;
+  border-radius: 12px;
+  background: #faf8ff;
+  text-align: left;
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+.driver-help summary {
+  color: #5b38a8;
+  cursor: pointer;
+  font-weight: 600;
+}
+.driver-help-body p {
+  margin: 12px 0;
+}
+.driver-help-body ol {
+  padding-left: 1.5em;
+}
+.driver-help-body li + li {
+  margin-top: 8px;
+}
+.driver-help a {
+  color: #5b38a8;
+  text-decoration: underline;
+}
 .connect-card {
   border: 1px solid #d9cfeb;
   background: linear-gradient(135deg, #fff, #fdfcff);

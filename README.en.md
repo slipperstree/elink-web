@@ -50,6 +50,18 @@ A small, local-first web tool for elink and elink2. Connect the **Mini-USB port 
 
 Currently supports viewing the cart storage map and game list, adding and replacing games, and deleting a selected game and all games after it.
 
+### Windows: cart missing from the WebUSB picker
+
+If your cart does not appear in the browser's USB picker, **install its WinUSB driver with Zadig first**. This applies to Windows only; macOS and Linux do not use Zadig.
+
+1. Download and run the `.exe` from the [official Zadig website](https://zadig.akeo.ie/), approving administrator access. No separate Zadig installation is needed.
+2. Put the cart in a powered-on GBA and connect the cart's Mini-USB port to your PC. In Zadig, select **Options → List All Devices**.
+3. Select the cart and verify **USB ID: VID `3998`, PID `5893` (hexadecimal)**. It may be named `Unknown device`. **Stop if the ID differs; never select a keyboard, mouse, USB hub or another device.**
+4. Select **WinUSB** as the target driver on the right. Click **Install Driver** or **Replace Driver** and wait for success.
+5. Close Zadig, unplug USB and power-cycle the GBA, then reconnect USB. Refresh this page in desktop Chrome and choose the cart again.
+
+This changes the Windows driver, not the cart's ROM. The original Windows utility may need its old driver restored. If Zadig cannot see the cart either, check power and a data-capable USB cable first. See the [official Zadig guide](https://github.com/pbatard/libwdi/wiki/Zadig).
+
 ### Browser compatibility and testing
 
 The following setups have been tested with a physical cart and work correctly:
