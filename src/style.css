@@ -115,6 +115,15 @@ p {
   gap: 20px;
   align-items: center;
 }
+.language-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.language-control label {
+  font-size: 13px;
+  color: var(--muted);
+}
 .github-link {
   display: inline-flex;
   align-items: center;
@@ -908,8 +917,11 @@ input[type="file"]::file-selector-button {
 }
 @media (max-width: 760px) {
   .header {
-    height: 75px;
-    padding: 0 18px;
+    flex-wrap: wrap;
+    row-gap: 12px;
+    height: auto;
+    min-height: 75px;
+    padding: 12px 18px;
   }
   .brand {
     font-size: 20px;

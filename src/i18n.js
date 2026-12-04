@@ -1,3 +1,6 @@
+import ja from "./locales/ja.js";
+import zhHant from "./locales/zh-Hant.js";
+
 const messages = {
   en: {
     tagline: "Keep your old elink / elink2 flash cart going.",
@@ -343,11 +346,21 @@ const messages = {
     },
   },
 };
-let locale = "en";
+messages.ja = ja;
+messages["zh-Hant"] = zhHant;
+
+export function detectLocale(language = "en") {
+  const tag = String(language).toLowerCase().replaceAll("_", "-");
+  if (/^zh(?:-|$)/.test(tag)) {
+    return /(?:^|-)(hant|tw|hk|mo)(?:-|$)/.test(tag) ? "zh-Hant" : "zh";
+  }
+  return /^ja(?:-|$)/.test(tag) ? "ja" : "en";
+}
+
+let locale = detectLocale(globalThis.navigator?.language);
 try {
-  locale =
-    localStorage.getItem("elink2-language") ||
-    (navigator.language.startsWith("zh") ? "zh" : "en");
+  const saved = localStorage.getItem("elink2-language");
+  if (Object.hasOwn(messages, saved)) locale = saved;
 } catch {
   /* Storage may be disabled. */
 }
@@ -356,7 +369,7 @@ export function getLocale() {
   return locale;
 }
 export function setLocale(value) {
-  locale = value === "zh" ? "zh" : "en";
+  locale = Object.hasOwn(messages, value) ? value : "en";
   try {
     localStorage.setItem("elink2-language", locale);
   } catch {

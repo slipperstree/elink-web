@@ -124,11 +124,11 @@ function readOnlyReason() {
 }
 
 function render() {
-  document.documentElement.lang = getLocale() === "zh" ? "zh-CN" : "en";
+  document.documentElement.lang = getLocale() === "zh" ? "zh-CN" : getLocale();
   app.innerHTML = `
     <header class="header"><div class="brand" aria-label="elink / elink2 web"><img src="/cart.svg" width="37" height="37" alt=""><span class="brand-name" aria-hidden="true">elink / elink2</span><span class="brand-badge" aria-hidden="true">web</span></div>
       <div class="header-actions"><span class="connection ${state.snapshot ? "online" : ""}"><i></i>${label(state.snapshot ? "connected" : "disconnected")}</span>
-      <select id="language" aria-label="${label("language")}"><option value="zh" ${getLocale() === "zh" ? "selected" : ""}>中文</option><option value="en" ${getLocale() === "en" ? "selected" : ""}>English</option></select>
+      <div class="language-control"><label for="language">Language</label><select id="language"><option value="zh" ${getLocale() === "zh" ? "selected" : ""}>简体中文</option><option value="zh-Hant" ${getLocale() === "zh-Hant" ? "selected" : ""}>繁體中文</option><option value="ja" ${getLocale() === "ja" ? "selected" : ""}>日本語</option><option value="en" ${getLocale() === "en" ? "selected" : ""}>English</option></select></div>
       ${state.snapshot ? `<button class="quiet" id="disconnect" ${state.busy ? "disabled" : ""}>${label("disconnect")}</button>` : ""}
       <a class="github-link" href="https://github.com/slipperstree/elink-web" target="_blank" rel="noopener noreferrer" aria-label="${label("githubLink")}" title="${label("githubLink")}"><img src="/github.svg" width="20" height="20" alt=""><span>GitHub</span></a></div></header>
     <main>
