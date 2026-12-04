@@ -1,4 +1,9 @@
 export default {
+  supportedCarts: "対応フラッシュカート",
+  generation1: "第1世代",
+  generation2: "第2世代",
+  cart1Alt: "elink 第1世代カートのイラスト：黒い外装、深紅のラベル、金色の elink ロゴ",
+  cart2Alt: "elink2 第2世代カートのイラスト：暗い灰紫色の外装、赤いラベル、金色の elink2 ロゴ",
   tagline: "古い elink / elink2 フラッシュカートを、これからも。",
   language: "言語",
   githubLink: "GitHub で elink-web を見る",

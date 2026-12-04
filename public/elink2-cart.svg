@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300" viewBox="0 0 480 300" role="img" aria-labelledby="title desc">
+  <title id="title">elink2 second-generation GBA flash cartridge</title>
+  <desc id="desc">Dark purple-grey cartridge with a red label, gold plus signs and the elink2 logo. Simplified illustration based on the original cartridge.</desc>
+  <defs>
+    <linearGradient id="shell" x2=".25" y2="1"><stop stop-color="#53505f"/><stop offset=".45" stop-color="#393644"/><stop offset="1" stop-color="#26232f"/></linearGradient>
+    <linearGradient id="label" x2=".85" y2="1"><stop stop-color="#ef4667"/><stop offset=".55" stop-color="#ce294d"/><stop offset="1" stop-color="#a51d3a"/></linearGradient>
+    <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff5a8"/><stop offset=".47" stop-color="#fffbd7"/><stop offset="1" stop-color="#edc75d"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="155%"><feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#22223b" flood-opacity=".16"/></filter>
+    <path id="plus" d="M-5-14h10v9h9V5H5v9H-5V5h-9V-5h9Z"/>
+  </defs>
+  <g filter="url(#shadow)">
+    <path d="M47 47Q47 34 60 34H420Q433 34 433 47V78H421V246Q421 255 412 255H68Q59 255 59 246V78H47Z" fill="url(#shell)" stroke="#24212c" stroke-width="2"/>
+    <path d="M61 48H419M61 78V239H419V78" fill="none" stroke="#9a91aa" stroke-opacity=".32" stroke-width="2"/>
+    <path d="M104 50 130 42H351L377 50Z" fill="#19171f" stroke="#777081" stroke-width="1.2"/>
+    <path d="M72 244H408M76 249H404" stroke="#a29aac" stroke-opacity=".3"/>
+    <rect x="84" y="83" width="312" height="145" rx="12" fill="#211d29" stroke="#93889e" stroke-opacity=".6" stroke-width="2"/>
+    <rect x="89" y="87" width="302" height="137" rx="10" fill="url(#label)" stroke="#ffb0b3" stroke-opacity=".5"/>
+    <g fill="url(#gold)" opacity=".97">
+      <use href="#plus" transform="translate(112 151) scale(1.2)"/>
+      <use href="#plus" transform="translate(137 111) scale(.43)"/>
+      <use href="#plus" transform="translate(160 128) scale(.65)"/>
+      <use href="#plus" transform="translate(189 106) scale(.55)"/>
+      <use href="#plus" transform="translate(136 191) scale(.7)"/>
+      <use href="#plus" transform="translate(172 212) scale(.7)"/>
+      <use href="#plus" transform="translate(115 212) scale(.35)"/>
+      <use href="#plus" transform="translate(199 193) scale(.4)"/>
+    </g>
+    <g fill="#fff2c5" font-family="Arial, Helvetica, sans-serif" text-anchor="end" font-weight="700">
+      <text x="374" y="107" font-size="9" letter-spacing=".5">GameBoy Advance</text>
+      <text x="374" y="121" font-size="13" letter-spacing=".4">Expansion Card</text>
+    </g>
+    <text x="161" y="177" fill="url(#gold)" font-family="Arial Black, Arial, Helvetica, sans-serif" font-size="66" font-weight="900" font-style="italic" letter-spacing="-5" textLength="216" lengthAdjust="spacingAndGlyphs">elink2</text>
+    <text x="375" y="193" text-anchor="end" fill="#fff0b8" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="10" letter-spacing="1">GBA Gaming Solution</text>
+    <path d="m227 233 13 12 13-12" fill="none" stroke="#a69aaf" stroke-opacity=".45" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+</svg>

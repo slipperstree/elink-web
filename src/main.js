@@ -242,7 +242,10 @@ function connection() {
       ${
         picker
           ? `<div class="picker-demo" aria-hidden="true"><div class="picker-caption">${label("pickerIllustration")}</div><div class="picker-row"><span>◉</span> ${label("pickerDevice")}</div><div class="picker-help"><span>${label("pickerSelect")}</span><span>${label("pickerConfirm")}</span></div></div>`
-          : `<figure class="connection-figure"><img src="/connection.svg" width="660" height="240" alt="${escape(t("connectBody"))}"></figure>`
+          : `<div class="cart-showcase"><p class="showcase-title">${label("supportedCarts")}</p><div class="cart-pair">
+              <figure><img src="/elink1-cart.svg" width="480" height="300" alt="${label("cart1Alt")}"><figcaption><strong>elink</strong><span>${label("generation1")}</span></figcaption></figure>
+              <figure><img src="/elink2-cart.svg" width="480" height="300" alt="${label("cart2Alt")}"><figcaption><strong>elink2</strong><span>${label("generation2")}</span></figcaption></figure>
+            </div></div>`
       }
       <h1>${label(picker ? "pickerTitle" : "connectTitle")}</h1>
       <p class="connect-copy">${label(picker ? "pickerBody" : "connectBody")}</p>

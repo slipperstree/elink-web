@@ -115,6 +115,35 @@ p {
   gap: 20px;
   align-items: center;
 }
+.cart-showcase {
+  max-width: 680px;
+  margin: 0 auto 28px;
+}
+.showcase-title {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .08em;
+}
+.cart-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 3vw, 36px);
+}
+.cart-pair figure { margin: 0; min-width: 0; }
+.cart-pair img { display: block; width: 100%; height: auto; }
+.cart-pair figcaption {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 9px;
+  margin-top: -3px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.cart-pair figcaption strong { font-size: 17px; color: #252143; }
 .language-control {
   display: inline-flex;
   align-items: center;

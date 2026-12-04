@@ -1,4 +1,9 @@
 export default {
+  supportedCarts: "支援的燒錄卡",
+  generation1: "第一代",
+  generation2: "第二代",
+  cart1Alt: "elink 第一代卡匣示意圖：黑色外殼、深紅貼紙與金色 elink 標誌",
+  cart2Alt: "elink2 第二代卡匣示意圖：深灰紫外殼、紅色貼紙與金色 elink2 標誌",
   tagline: "讓老 elink / elink2 燒錄卡繼續用下去。",
   language: "語言",
   githubLink: "在 GitHub 上查看 elink-web",

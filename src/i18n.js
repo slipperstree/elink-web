@@ -3,6 +3,11 @@ import zhHant from "./locales/zh-Hant.js";
 
 const messages = {
   en: {
+    supportedCarts: "Supported flash carts",
+    generation1: "1st generation",
+    generation2: "2nd generation",
+    cart1Alt: "elink first-generation cart illustration: black shell, burgundy label and gold elink logo",
+    cart2Alt: "elink2 second-generation cart illustration: dark grey-purple shell, red label and gold elink2 logo",
     tagline: "Keep your old elink / elink2 flash cart going.",
     language: "Language",
     githubLink: "View elink-web on GitHub",
@@ -182,6 +187,11 @@ const messages = {
     },
   },
   zh: {
+    supportedCarts: "支持的烧录卡",
+    generation1: "一代",
+    generation2: "二代",
+    cart1Alt: "elink 一代卡带示意图：黑色外壳、深红贴纸与金色 elink 标志",
+    cart2Alt: "elink2 二代卡带示意图：深灰紫外壳、红色贴纸与金色 elink2 标志",
     tagline: "让老 elink / elink2 烧录卡继续用起来。",
     language: "语言",
     githubLink: "在 GitHub 上查看 elink-web",
