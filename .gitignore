@@ -4,3 +4,5 @@ dist/
 # 原厂程序只供本地实验读取，不随源码或站点发布。
 experiments/real-menu/private/
 experiments/real-menu/output/
+experiments/mapping-probe/build/
+experiments/mapping-probe/output/

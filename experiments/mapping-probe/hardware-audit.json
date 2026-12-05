@@ -1,0 +1,96 @@
+{
+  "linkedElfSha256": "b90d31b1b65cb788a7ec5ec5391ac8259a5559c96aaed381e3925811505adfcf",
+  "cases": [
+    {
+      "selector": 0,
+      "mode": 32770,
+      "accepted": true,
+      "cartStores": 16
+    },
+    {
+      "selector": 0,
+      "mode": 32768,
+      "accepted": true,
+      "cartStores": 16
+    },
+    {
+      "selector": 16,
+      "mode": 32770,
+      "accepted": true,
+      "cartStores": 16
+    },
+    {
+      "selector": 16,
+      "mode": 32768,
+      "accepted": true,
+      "cartStores": 16
+    },
+    {
+      "selector": 24,
+      "mode": 32770,
+      "accepted": true,
+      "cartStores": 16
+    },
+    {
+      "selector": 24,
+      "mode": 32768,
+      "accepted": true,
+      "cartStores": 16
+    },
+    {
+      "selector": 1024,
+      "mode": 32770,
+      "accepted": true,
+      "cartStores": 16
+    },
+    {
+      "selector": 1024,
+      "mode": 32768,
+      "accepted": true,
+      "cartStores": 16
+    },
+    {
+      "selector": 3072,
+      "mode": 32770,
+      "accepted": true,
+      "cartStores": 16
+    },
+    {
+      "selector": 3072,
+      "mode": 32768,
+      "accepted": true,
+      "cartStores": 16
+    },
+    {
+      "selector": 4095,
+      "mode": 32770,
+      "accepted": true,
+      "cartStores": 16
+    },
+    {
+      "selector": 4095,
+      "mode": 32768,
+      "accepted": true,
+      "cartStores": 16
+    },
+    {
+      "selector": 4096,
+      "mode": 32770,
+      "accepted": false,
+      "cartStores": 0
+    },
+    {
+      "selector": 16,
+      "mode": 0,
+      "accepted": false,
+      "cartStores": 0
+    }
+  ],
+  "allSlot2StoresMatchedWhitelist": true,
+  "readsUseHalfwordsAndRejectOutOfRange": true,
+  "interruptEnableRestored": true,
+  "physicalHardwareAccessed": false,
+  "limitations": [
+    "ARM 指令在 Unicorn 中执行，不代表实卡映射和 MPU 的实机验证"
+  ]
+}

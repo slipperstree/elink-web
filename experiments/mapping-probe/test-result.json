@@ -1,0 +1,14 @@
+{
+  "compiledWhitelistCases": 144,
+  "menuValidAndInvalidCases": 9,
+  "crc32KnownVector": true,
+  "ndsSectionsWithinFile": true,
+  "cartStoreCallsWhitelist": true,
+  "ndsSha256": "a08f5aa5a9a8e009892fab5933fadea82d1aa4067198b3de3f22b8aafcba8559",
+  "ndsBytes": 120276,
+  "physicalHardwareAccessed": false,
+  "limitations": [
+    "未在实机运行",
+    "仅审核应用的白名单写入口，未审计整套 SDK/DLDI"
+  ]
+}
