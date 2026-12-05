@@ -6,3 +6,5 @@ experiments/real-menu/private/
 experiments/real-menu/output/
 experiments/mapping-probe/build/
 experiments/mapping-probe/output/
+experiments/recovery-write/build/
+experiments/recovery-write/output/

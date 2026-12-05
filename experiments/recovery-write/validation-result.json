@@ -1,0 +1,8 @@
+{
+  "engine_scenarios": 37,
+  "linked_arm_hardware_scenarios": 27,
+  "engine_result": "passed",
+  "hardware_result": "passed",
+  "physical_erase_validated": false,
+  "nds_sha256": "ea7ae41fab3969fc597659fd29bd4d1290c4ebc7c3b322e533207d8d543ea41f"
+}
