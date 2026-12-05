@@ -42,9 +42,9 @@ fs.writeFileSync(`${build}/core-test.symbols`, symbols);
 const assembly = run(`${bin}/arm-none-eabi-objdump.exe`, ['-d', `${build}/arm9.elf`]);
 fs.writeFileSync(`${build}/arm9.asm`, assembly);
 fs.writeFileSync(`${build}/arm9.symbols`, run(`${bin}/arm-none-eabi-nm.exe`, ['-n', `${build}/arm9.elf`]));
-run(`${sdk}/tools/ndstool/ndstool.exe`, ['-c', `${output}/ELinkMappingProbe.nds`, '-9', `${build}/arm9.elf`,
-  '-7', `${build}/arm7.elf`, '-uc', '0', '-b', `${sdk}/sys/icon.bmp`, 'ELink Mapper;v0.1 NO FLASH WRITE;NDSL + Slot-1']);
-const nds = fs.readFileSync(`${output}/ELinkMappingProbe.nds`);
+run(`${sdk}/tools/ndstool/ndstool.exe`, ['-c', `${output}/ELinkRTSAddressCheck.nds`, '-9', `${build}/arm9.elf`,
+  '-7', `${build}/arm7.elf`, '-uc', '0', '-b', `${sdk}/sys/icon.bmp`, 'ELink RTS Check;v0.2 NO FLASH WRITE;NDSL + Slot-1']);
+const nds = fs.readFileSync(`${output}/ELinkRTSAddressCheck.nds`);
 const digest = crypto.createHash('sha256').update(nds).digest('hex');
-fs.writeFileSync(`${output}/SHA256SUMS.txt`, `${digest}  ELinkMappingProbe.nds\n`);
+fs.writeFileSync(`${output}/SHA256SUMS.txt`, `${digest}  ELinkRTSAddressCheck.nds\n`);
 console.log(`已编译 ${nds.length} 字节；SHA256 ${digest}。未执行或传输 NDS 文件。`);

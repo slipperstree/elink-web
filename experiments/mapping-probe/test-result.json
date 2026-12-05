@@ -4,7 +4,7 @@
   "crc32KnownVector": true,
   "ndsSectionsWithinFile": true,
   "cartStoreCallsWhitelist": true,
-  "ndsSha256": "a08f5aa5a9a8e009892fab5933fadea82d1aa4067198b3de3f22b8aafcba8559",
+  "ndsSha256": "fe82aed8d226f8ab4f81131fe05dbc05ccbaa53e6926d42cc3dce3840b3476b0",
   "ndsBytes": 120276,
   "physicalHardwareAccessed": false,
   "limitations": [

@@ -1,6 +1,7 @@
-> 2026-12-06：当前卡带已出现引导损坏，暂停运行本映射探针。先使用旧版 ELinkRecovery.nds 的 A 诊断采集纯读取快照；参见 docs/INCIDENT-2026-12-06.md。
+# ELink RTS 地址检查 v0.2
 
-# ELink NDSL 映射检测 v0.1
+当前引导已恢复；此工具继续用于 RTS 上卡前的只读地址验证。它切换游戏窗口并采样比较，不擦除或编程 Flash。运行时断开 ELink 和 DSpico 两条 USB。
+
 
 这是继续实现 Real 菜单前使用的本地实验工具，面向用户的 **Mits512M V3.39C、NDSL、Slot-1 R4/Pico**。当前不发布到线上，也没有由 agent 在实卡运行。
 
@@ -28,9 +29,9 @@
 
 ## 实机操作
 
-1. 先关闭 NDSL，断开 ELink 的 USB。把 `ELinkMappingProbe.nds` 复制到 R4/Pico 的 SD 卡。
+1. 先关闭 NDSL，断开 ELink 的 USB。把 `ELinkRTSAddressCheck.nds` 复制到 R4/Pico 的 SD 卡。
 2. 插好 Slot-1 R4/Pico 与 Slot-2 ELink，从 R4/Pico 菜单启动这个 `.nds` 文件。不要启动 Restore64 或任何烧录程序。
-3. 界面应显示 `ELink Mapping Probe v0.1` 和 `NO FLASH ERASE / PROGRAM`。按 **A** 运行一次；运行前按 B 可取消且不发送卡带控制命令。
+3. 界面应显示 `ELink RTS Address Check v0.2` 和 `NO FLASH ERASE / PROGRAM`。按 **A** 运行一次；运行前按 B 可取消且不发送卡带控制命令。
 4. 等待显示 `READ CHECK COMPLETE` 或 `STOP: CHECK LOG`。程序不自动启动 GBA 游戏。
 5. 关机，取出 SD 卡，把新生成的 `ELINK/mapXXXX.txt` 提供给 agent 分析。**先不要烧录 RTS ROM。**
 

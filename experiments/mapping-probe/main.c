@@ -42,7 +42,7 @@ static void stop(void) { for (;;) swiWaitForVBlank(); }
 
 int main(void) {
     consoleDemoInit(); defaultExceptionHandler();
-    printf("ELink Mapping Probe v0.1\nNDSL + Slot-1 SD\n\nNO FLASH ERASE / PROGRAM\nMapping + array-reset only\nUSB MUST be disconnected\n\nA: run one mapping check\nB: cancel without commands\n");
+    printf("ELink RTS Address Check v0.2\nNDSL + Slot-1 SD\n\nNO FLASH ERASE / PROGRAM\nMapping + array-reset only\nUSB MUST be disconnected\n\nA: run one mapping check\nB: cancel without commands\n");
     if (isDSiMode()) { printf("STOP: DS/DS Lite required\n"); stop(); }
     probe_guard();
     REG_EXMEMCNT = (REG_EXMEMCNT & ~0x009cu) | 0x000cu;
@@ -63,7 +63,7 @@ int main(void) {
         if (errno != EEXIST) break;
     }
     if (fd < 0 || !(logfile = fdopen(fd, "w"))) { printf("STOP: cannot open new log\n"); stop(); }
-    if (fprintf(logfile, "ELink Mapping Probe v0.1; no Flash erase/program; CRC32 is a fingerprint, not cryptographic proof\n") < 0 ||
+    if (fprintf(logfile, "ELink RTS Address Check v0.2; no Flash erase/program; CRC32 is a fingerprint, not cryptographic proof\n") < 0 ||
         fflush(logfile) || fsync(fileno(logfile))) { fclose(logfile); printf("STOP: log storage failed\n"); stop(); }
     uint32_t count = 0, boot_crc = 0; int ok = 0, mismatches = 0, unproven = 0;
     if (!probe_select(0, 0x8002u) || !probe_read(0, boot, sizeof(boot)) || !probe_read(0, boot_check, sizeof(boot_check)) ||

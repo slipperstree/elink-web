@@ -65,7 +65,7 @@ last = tail_rows[-1][0] + tail_rows[-1][1]; tail_rows.append((last, 0x3fc0000 - 
 assert parse(directory(tail_rows)) == 0, '未保护 32 个普通存档槽的尾部空间'
 uc.mem_write(0x02040000, b'123456789')
 assert call('probe_crc32', 0x02040000, 9) == binascii.crc32(b'123456789') == 0xcbf43926
-nds = (root / 'output/ELinkMappingProbe.nds').read_bytes()
+nds = (root / 'output/ELinkRTSAddressCheck.nds').read_bytes()
 for offset in (0x20, 0x30):
     file_offset, entry, ram, size = struct.unpack_from('<4I', nds, offset)
     assert size > 0 and file_offset + size <= len(nds) and ram <= entry < ram + size
