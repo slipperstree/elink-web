@@ -1,0 +1,302 @@
+{
+  "factoryHash": "ee9e47844348448774abc2817651019354ceb12df910f6c3a44e171ff4cf4e7d",
+  "nativeFlashHelpersExecutedInRam": true,
+  "unsafeHypothesesStoppedByModelNotByRom": true,
+  "cases": [
+    {
+      "gameBase": 262144,
+      "selector": 16,
+      "sectorSizeHypothesis": 16384,
+      "mappingHypothesis": "linear",
+      "expectedSuccess": true,
+      "rejection": null,
+      "zeroBankBootTitle": null,
+      "nativeHeaderGuardObserved": false,
+      "eraseOperations": 27,
+      "programPages": 1536,
+      "protectedDataPreserved": true,
+      "snapshotMatched": true,
+      "hardwareReady": false
+    },
+    {
+      "gameBase": 262144,
+      "selector": 16,
+      "sectorSizeHypothesis": 131072,
+      "mappingHypothesis": "linear",
+      "expectedSuccess": true,
+      "rejection": null,
+      "zeroBankBootTitle": null,
+      "nativeHeaderGuardObserved": false,
+      "eraseOperations": 3,
+      "programPages": 1536,
+      "protectedDataPreserved": true,
+      "snapshotMatched": true,
+      "hardwareReady": false
+    },
+    {
+      "gameBase": 262144,
+      "selector": 16,
+      "sectorSizeHypothesis": 262144,
+      "mappingHypothesis": "linear",
+      "expectedSuccess": false,
+      "rejection": {
+        "reason": "erase-or-program-outside-owned-block",
+        "address": 786432,
+        "length": 262144
+      },
+      "zeroBankBootTitle": null,
+      "nativeHeaderGuardObserved": false,
+      "eraseOperations": 0,
+      "programPages": 0,
+      "protectedDataPreserved": true,
+      "snapshotMatched": false,
+      "hardwareReady": false
+    },
+    {
+      "gameBase": 262144,
+      "selector": 16,
+      "sectorSizeHypothesis": 131072,
+      "mappingHypothesis": "zero-bank",
+      "expectedSuccess": false,
+      "rejection": {
+        "reason": "erase-or-program-outside-owned-block",
+        "address": 655360,
+        "length": 131072
+      },
+      "zeroBankBootTitle": "Mits",
+      "nativeHeaderGuardObserved": false,
+      "eraseOperations": 0,
+      "programPages": 0,
+      "protectedDataPreserved": true,
+      "snapshotMatched": false,
+      "hardwareReady": false
+    },
+    {
+      "gameBase": 393216,
+      "selector": 24,
+      "sectorSizeHypothesis": 16384,
+      "mappingHypothesis": "linear",
+      "expectedSuccess": true,
+      "rejection": null,
+      "zeroBankBootTitle": null,
+      "nativeHeaderGuardObserved": false,
+      "eraseOperations": 27,
+      "programPages": 1536,
+      "protectedDataPreserved": true,
+      "snapshotMatched": true,
+      "hardwareReady": false
+    },
+    {
+      "gameBase": 393216,
+      "selector": 24,
+      "sectorSizeHypothesis": 131072,
+      "mappingHypothesis": "linear",
+      "expectedSuccess": true,
+      "rejection": null,
+      "zeroBankBootTitle": null,
+      "nativeHeaderGuardObserved": false,
+      "eraseOperations": 3,
+      "programPages": 1536,
+      "protectedDataPreserved": true,
+      "snapshotMatched": true,
+      "hardwareReady": false
+    },
+    {
+      "gameBase": 393216,
+      "selector": 24,
+      "sectorSizeHypothesis": 262144,
+      "mappingHypothesis": "linear",
+      "expectedSuccess": false,
+      "rejection": {
+        "reason": "erase-or-program-outside-owned-block",
+        "address": 1048576,
+        "length": 262144
+      },
+      "zeroBankBootTitle": null,
+      "nativeHeaderGuardObserved": false,
+      "eraseOperations": 0,
+      "programPages": 0,
+      "protectedDataPreserved": true,
+      "snapshotMatched": false,
+      "hardwareReady": false
+    },
+    {
+      "gameBase": 393216,
+      "selector": 24,
+      "sectorSizeHypothesis": 131072,
+      "mappingHypothesis": "zero-bank",
+      "expectedSuccess": false,
+      "rejection": {
+        "reason": "erase-or-program-outside-owned-block",
+        "address": 655360,
+        "length": 131072
+      },
+      "zeroBankBootTitle": "Mits",
+      "nativeHeaderGuardObserved": false,
+      "eraseOperations": 0,
+      "programPages": 0,
+      "protectedDataPreserved": true,
+      "snapshotMatched": false,
+      "hardwareReady": false
+    },
+    {
+      "gameBase": 16777216,
+      "selector": 1024,
+      "sectorSizeHypothesis": 16384,
+      "mappingHypothesis": "linear",
+      "expectedSuccess": true,
+      "rejection": null,
+      "zeroBankBootTitle": null,
+      "nativeHeaderGuardObserved": false,
+      "eraseOperations": 27,
+      "programPages": 1536,
+      "protectedDataPreserved": true,
+      "snapshotMatched": true,
+      "hardwareReady": false
+    },
+    {
+      "gameBase": 16777216,
+      "selector": 1024,
+      "sectorSizeHypothesis": 131072,
+      "mappingHypothesis": "linear",
+      "expectedSuccess": true,
+      "rejection": null,
+      "zeroBankBootTitle": null,
+      "nativeHeaderGuardObserved": false,
+      "eraseOperations": 3,
+      "programPages": 1536,
+      "protectedDataPreserved": true,
+      "snapshotMatched": true,
+      "hardwareReady": false
+    },
+    {
+      "gameBase": 16777216,
+      "selector": 1024,
+      "sectorSizeHypothesis": 262144,
+      "mappingHypothesis": "linear",
+      "expectedSuccess": false,
+      "rejection": {
+        "reason": "erase-or-program-outside-owned-block",
+        "address": 17301504,
+        "length": 262144
+      },
+      "zeroBankBootTitle": null,
+      "nativeHeaderGuardObserved": false,
+      "eraseOperations": 0,
+      "programPages": 0,
+      "protectedDataPreserved": true,
+      "snapshotMatched": false,
+      "hardwareReady": false
+    },
+    {
+      "gameBase": 16777216,
+      "selector": 1024,
+      "sectorSizeHypothesis": 131072,
+      "mappingHypothesis": "zero-bank",
+      "expectedSuccess": false,
+      "rejection": {
+        "reason": "erase-or-program-outside-owned-block",
+        "address": 655360,
+        "length": 131072
+      },
+      "zeroBankBootTitle": "Mits",
+      "nativeHeaderGuardObserved": false,
+      "eraseOperations": 0,
+      "programPages": 0,
+      "protectedDataPreserved": true,
+      "snapshotMatched": false,
+      "hardwareReady": false
+    },
+    {
+      "gameBase": 50331648,
+      "selector": 3072,
+      "sectorSizeHypothesis": 16384,
+      "mappingHypothesis": "linear",
+      "expectedSuccess": true,
+      "rejection": null,
+      "zeroBankBootTitle": null,
+      "nativeHeaderGuardObserved": false,
+      "eraseOperations": 27,
+      "programPages": 1536,
+      "protectedDataPreserved": true,
+      "snapshotMatched": true,
+      "hardwareReady": false
+    },
+    {
+      "gameBase": 50331648,
+      "selector": 3072,
+      "sectorSizeHypothesis": 131072,
+      "mappingHypothesis": "linear",
+      "expectedSuccess": true,
+      "rejection": null,
+      "zeroBankBootTitle": null,
+      "nativeHeaderGuardObserved": false,
+      "eraseOperations": 3,
+      "programPages": 1536,
+      "protectedDataPreserved": true,
+      "snapshotMatched": true,
+      "hardwareReady": false
+    },
+    {
+      "gameBase": 50331648,
+      "selector": 3072,
+      "sectorSizeHypothesis": 262144,
+      "mappingHypothesis": "linear",
+      "expectedSuccess": false,
+      "rejection": {
+        "reason": "erase-or-program-outside-owned-block",
+        "address": 50855936,
+        "length": 262144
+      },
+      "zeroBankBootTitle": null,
+      "nativeHeaderGuardObserved": false,
+      "eraseOperations": 0,
+      "programPages": 0,
+      "protectedDataPreserved": true,
+      "snapshotMatched": false,
+      "hardwareReady": false
+    },
+    {
+      "gameBase": 50331648,
+      "selector": 3072,
+      "sectorSizeHypothesis": 131072,
+      "mappingHypothesis": "zero-bank",
+      "expectedSuccess": false,
+      "rejection": {
+        "reason": "erase-or-program-outside-owned-block",
+        "address": 655360,
+        "length": 131072
+      },
+      "zeroBankBootTitle": "Mits",
+      "nativeHeaderGuardObserved": false,
+      "eraseOperations": 0,
+      "programPages": 0,
+      "protectedDataPreserved": true,
+      "snapshotMatched": false,
+      "hardwareReady": false
+    },
+    {
+      "gameBase": 262144,
+      "selector": 16,
+      "sectorSizeHypothesis": 131072,
+      "mappingHypothesis": "zero-bank",
+      "expectedSuccess": false,
+      "rejection": {
+        "reason": "observed-native-lite-header-spin"
+      },
+      "zeroBankBootTitle": "Lite",
+      "nativeHeaderGuardObserved": true,
+      "eraseOperations": 0,
+      "programPages": 0,
+      "protectedDataPreserved": true,
+      "snapshotMatched": false,
+      "hardwareReady": false
+    }
+  ],
+  "hardwareReady": false,
+  "limitations": [
+    "窗口到物理数组的线性偏移为假设，未证明实卡控制寄存器的语义",
+    "Flash 状态同步完成，未模拟真实时序、断电、错误状态及保护位",
+    "没有连接设备，没有执行宿主 EXE，也未允许 USB 写入"
+  ]
+}

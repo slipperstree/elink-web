@@ -63,6 +63,23 @@ python experiments/real-menu/replay-save.py --pydeps "你的 Unicorn 包目录"
 
 结果记录于 `replay-save-result.json`，往返与范围检查通过。需要特别保留的模拟假设：原厂载入第二个窗口会访问 `0x0E010000`，重放显式把它按当前 64 KiB SRAM 窗口的镜像处理。该模型不能代替 ELink 实机验证。
 
+## 阶段四：实际 Flash helper 与合卡偏移矩阵
+
+```powershell
+python experiments/real-menu/replay-flash.py --pydeps "你的 Unicorn 包目录"
+```
+
+本次真正执行原厂 `0xCA8 / 0xE48` ARM 指令，用模型接收其命令、状态读取和 DMA 页数据，不再把 helper 整体替换。测试 4 个游戏起点（0x40000、0x60000、16 MiB、48 MiB），分别假设 16 KiB、128 KiB、256 KiB 擦除几何，并加入错误的零映射与 Lite 启动头对照，共 17 个场景。
+
+- 在线性映射假设下，16 KiB 与 128 KiB 几何都能正确写入三块快照，8 个成功场景均逐字节匹配 384 KiB，预留区外的整个 64 MiB 数组保持不变。
+- 16 KiB 模型观察到原厂先试擦除，再按 16 KiB 回退；每组三块共 27 次擦除命令。128 KiB 模型为 3 次。每场成功编程 1536 个 256 字节页。
+- 256 KiB 几何和错误映射被**模拟器的范围围栏**截停。这不是已注入 ROM 的运行时保护，不能据此声称真实 ROM 会安全拒绝越界。
+- `0xCA8` 的启动头保护比较的是 `Lite`：零映射且启动头为 Lite 时观察到原厂死循环；Mits 启动头不触发该检查。用户已恢复启动文件的头为 `Mits512M V3.39C`，不能依赖这一检查保护它。
+
+结果在 `replay-flash-result.json`。真实控制寄存器语义、Flash 状态时序、保护位及断电行为仍未验证；`hardwareReady` 继续为 false。
+
+因此下一步采用独立的 `../mapping-probe/` NDSL 工具，只切换映射和读阵列模式、读取已有数据；不通过烧录 RTS ROM 来猜测映射。
+
 ## 下一阶段仍需完成
 
 1. 扩展到不同游戏 IRQ 与最终 CPU、图像、音频恢复。现有保存／载入验证只覆盖上层流程与 RAM 快照，不覆盖真实 Flash helper。
