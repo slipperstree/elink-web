@@ -1,0 +1,23 @@
+{
+  "date_asia_tokyo": "2026-12-06",
+  "session": "mapcheck0000",
+  "visible384_sha256": "98d8ed90f3205a211eade763fc86f53e0227863d9f8e09cf4fab2fc4c4967809",
+  "zero_mapped384_sha256": "26122cd6d10126decb7cac250cd6085700847f45fa99ae542cd5452c52265e3d",
+  "both_read_pairs_identical": true,
+  "visible_gba_title": "OugonTaiyo_A",
+  "zero_mapped_boot128_sha256": "78954e06e26b273e37276988925e779451afc23fa5f36d3889a4c580245dd117",
+  "zero_boot_matches_successful_repair": true,
+  "first_game_front128k_matches_repair": true,
+  "menu_changed_offsets_since_repair": [
+    "0x16004"
+  ],
+  "menu_change": "\u6d3b\u52a8\u65e5\u5fd7\u5728\u539f\u6709 05 09 02 09 \u540e\u8ffd\u52a0 08\uff1b\u9664\u6b64\u4e4b\u5916\u83dc\u5355\u4e0d\u53d8",
+  "active_slot": 8,
+  "deleted_slot9_save_pointer_still_valid": true,
+  "user_observations": [
+    "\u6620\u5c04\u68c0\u67e5\u540e\uff0c\u91cd\u65b0\u5f00\u673a\u4ece NDSL \u83dc\u5355\u9009\u62e9 GBA \u5df2\u56de\u5230 ELink \u6e38\u620f\u5217\u8868",
+    "\u518d\u6b21\u4ece\u5217\u8868\u542f\u52a8\u9ec4\u91d1\u592a\u9633\u3001\u8bfb\u53d6\u5b58\u6863\u3001\u5173\u673a\u540e\uff0c\u8fde\u7eed\u4e24\u6b21\u5f00\u673a\u53c8\u76f4\u63a5\u8fdb\u5165\u9ec4\u91d1\u592a\u9633"
+  ],
+  "conclusion": "\u6b63\u5e38\u5f15\u5bfc\u4ecd\u5728\uff1b\u5f53\u524d\u76f4\u63a5\u542f\u52a8\u9ec4\u91d1\u592a\u9633\u4e0e\u53ef\u89c1\u7a97\u53e3\u6620\u5c04\u4e00\u81f4\uff0c\u65e0\u9700\u4e3a\u8fd9\u6b21\u73b0\u8c61\u91cd\u590d\u91cd\u5237\u5f15\u5bfc",
+  "unknown": "\u6620\u5c04\u8de8\u5173\u673a\u4fdd\u7559\u7684\u5e95\u5c42\u539f\u56e0\u53ca\u5176\u4ed6\u6e38\u620f\u662f\u5426\u590d\u53d1\uff0c\u672a\u9a8c\u8bc1\uff1b\u4e0d\u80fd\u58f0\u79f0\u9ed8\u8ba4\u5f00\u673a\u8fd4\u56de\u83dc\u5355\u5df2\u6c38\u4e45\u4fee\u590d"
+}

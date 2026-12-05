@@ -7,6 +7,8 @@
   "diagnostic_arm_scenarios": 3,
   "diagnostic_erase_program_functions_absent": true,
   "factory_reset_physical_tested": false,
-  "post_game_autoboot_investigation": "awaiting new snapshots",
-  "diagnostic_nds_sha256": "6706c034da8cfccfbc83db13be4c576adcac0ddf19735b0802db9fc80a04045d"
+  "post_game_autoboot_investigation": "mapcheck0000: Golden Sun visible; normal zero-mapped boot intact; menu returned after mapping reset; recurs after Golden Sun; low-address game comparison pending",
+  "diagnostic_nds_sha256": "1725e38465148ca3ba8ef5194ce642b8ed3246d15e661785ff4d81701debf910",
+  "factory_nds_sha256": "9a4f16ee2647839e54fe5df8c7a567f5a9e7cced6145c407455fe8bae5e6b702",
+  "mapping_return_physical_tested": "v0.1; v0.2 changes log wording only"
 }

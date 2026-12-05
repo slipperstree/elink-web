@@ -41,7 +41,7 @@ static void say(const char *format, ...) {
 static void screen(const char *message) {
  consoleSelect(&top); consoleClear();
 #ifdef REC_DIAGNOSTIC_ONLY
- printf("ELink Mapping Check v0.1\nMits512M / ELink 1 ONLY\nNO FLASH ERASE / PROGRAM\n\n");
+ printf("ELink Mapping Check v0.2\nMits512M / ELink 1 ONLY\nNO FLASH ERASE / PROGRAM\n\n");
  printf("A: backup visible window,\nselect ZERO, read ID,\nbackup ZERO-mapped window.\n\nUSB MUST be disconnected\n\n");
  printf("%s\n\n", message);
  printf("Save mapcheckNNNN directory.\nNo write confirmation exists.\nPower off when complete.\n");
@@ -104,7 +104,7 @@ found:
  int fd = open(logpath, O_WRONLY | O_CREAT | O_EXCL, 0666); if (fd < 0) return 0;
  logfile = fdopen(fd, "w"); if (!logfile) { close(fd); return 0; }
 #ifdef REC_DIAGNOSTIC_ONLY
- say("ELink Mapping Check v0.1; NO FLASH ERASE / PROGRAM compiled in");
+ say("ELink Mapping Check v0.2; NO FLASH ERASE / PROGRAM compiled in");
 #elif defined(REC_FACTORY_RESET)
  say("ELink Factory Reset v0.1; Mits512M only; general reset not yet tested on hardware");
  say("Restores boot128 + empty menu128; all 32 save pointers initialized; all game rows disabled.");
@@ -117,7 +117,11 @@ found:
  say("BEFORE384 SHA256 %s", REC_BEFORE_HASH);
 #endif
  say("TARGET256 SHA256 %s", REC_TARGET_HASH);
+#ifdef REC_DIAGNOSTIC_ONLY
+ say("A performs mapping / array reset / ID commands AFTER backups. No erase/program path exists.");
+#else
  say("A performs mapping / reset / ID commands only AFTER backups. No erase until hold.");
+#endif
  return !log_failed;
 }
 static int prepare(void) {
@@ -157,7 +161,11 @@ static int prepare(void) {
 #else
  if (!idok || maker != 0x001c || device != 0x00fa || !unchanged) { say("STOP: ID/mapping mismatch, no erase/program"); goto fail; }
 #endif
+#ifdef REC_DIAGNOSTIC_ONLY
+ say("CHECK COMPLETE: supported ID, visible and zero-mapped backups verified. NO erase/program.");
+#else
  say("PRECHECK READY: supported ID profile, backups verified. Geometry is profile-based, not measured.");
+#endif
  close_log(); if (log_failed) return 0;
 #ifndef REC_DIAGNOSTIC_ONLY
  prepared = 1;
