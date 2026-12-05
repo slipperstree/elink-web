@@ -28,7 +28,13 @@ local('真实原厂资源：入口、回调、菜单和快照布局一致，输�
   assert.equal(8 + ((read32(bytes, 0) & 0xffffff) << 2), layout.irqOffset);
   assert.equal(read32(bytes, layout.irqOffset + 4), 0xea00002e);
   assert.equal(read32(bytes, 0x100), 0x03007ff4);
-  assert.deepEqual(bytes.subarray(layout.menuOffset, layout.menuOffset + assets.menu.length), assets.menu);
+  // 运行时保护只替换原厂判断区的五条指令，其余资源逐字节保持原样。
+  const actualMenu = bytes.subarray(layout.menuOffset, layout.menuOffset + assets.menu.length);
+  assert.deepEqual(actualMenu.subarray(0, 0xcc0), assets.menu.subarray(0, 0xcc0));
+  assert.deepEqual(actualMenu.subarray(0xcd4), assets.menu.subarray(0xcd4));
+  assert.deepEqual(result.report.runtimeBootGuard.protectedPrefixes, ['Lit', 'Mit']);
+  assert.equal(result.report.runtimeBootGuard.addedRamBytes, 0);
+  assert.equal(read32(actualMenu, 0xccc), 0x95d230a2);
   assert.ok(bytes.subarray(layout.stateOffset).every(n => n === 255));
   assert.equal(result.report.callbacks, 1);
   assert.equal(result.report.hardwareReady, false);
@@ -43,6 +49,8 @@ local('真实原厂资源：拒绝重复补丁、未知入口、缺失 IRQ 及�
   assert.throws(() => patchRealMenu(patchRealMenu(input, factory).bytes, factory), /realMenuEntry/);
   const noIrq = source(); noIrq.fill(255, 0x100, 0x104);
   assert.throws(() => patchRealMenu(noIrq, factory), /realMenuIrqUnsupported/);
+  assert.throws(() => patchRealMenu(source(0x80000, 'Mithras'), factory), /realMenuProtectedTitle/);
+  assert.throws(() => patchRealMenu(source(0x80000, 'Little Game'), factory), /realMenuProtectedTitle/);
   assert.throws(() => patchRealMenu(source(0x80000, 'MR ADVANCE'), factory), /realMenuCompatibility/);
   const bad = source(); bad[0] = 0;
   assert.throws(() => patchRealMenu(bad, factory), /realMenuEntry/);

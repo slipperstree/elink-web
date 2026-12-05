@@ -13,7 +13,14 @@ rom = (root / 'output/fixture.gba').read_bytes()
 report = json.loads((root / 'output/fixture.json').read_text(encoding='utf8'))
 layout = report['layout']
 menu = rom[layout['menuOffset']:layout['menuOffset'] + 27376]
-assert hashlib.sha256(menu).hexdigest() == '7a3706cb4889611823a016df41dca7307fcaffdce1ec40d08656aae60970ce76'
+# 精确验证仅改了保护判断的五条指令；恢复旧值后仍须匹配原厂完整资源哈希。
+original_menu = bytearray(menu)
+for offset, original, patched in [(0xcc0, 0xe243cc68, 0xe243cc69), (0xcc4, 0xe25ccf53, 0xe24cc04c),
+                                  (0xcc8, 0x01d23ab2, 0xe35c0001), (0xccc, 0x0243cc64, 0x95d230a2),
+                                  (0xcd0, 0x025ccf5d, 0x93530074)]:
+    assert struct.unpack_from('<I', menu, offset)[0] == patched
+    struct.pack_into('<I', original_menu, offset, original)
+assert hashlib.sha256(original_menu).hexdigest() == '7a3706cb4889611823a016df41dca7307fcaffdce1ec40d08656aae60970ce76'
 
 class NativeFlashReplay:
     def __init__(self, game_base, sector_size, mapping='linear', boot_title='Mits'):
@@ -52,10 +59,9 @@ class NativeFlashReplay:
 
     def code(self, emu, address, size, data):
         if address == 0x03000cd8:
-            # 原厂遇到 Lite 启动头后进入无限循环；这里只停止模拟并记录，
-            # 不把它说成对 Mits 启动头也生效的通用固件保护。
+            # 真实 ROM 自己进入停止写入的循环；这里只结束重放，不代替 ROM 拦截。
             self.native_header_guard = True
-            return self.reject({'reason': 'observed-native-lite-header-spin'})
+            return self.reject({'reason': 'observed-rom-boot-header-spin'})
         if address in (0x03000ca8, 0x03000e48):
             start = self.game_base + 2 * emu.reg_read(UC_ARM_REG_R0)
             self.helper = (start, start + 0x20000)
@@ -166,6 +172,10 @@ def scenario(game_base, sector_size, mapping='linear', boot_title='Mits'):
         assert model.program_pages == 1536
     else:
         assert model.failure, '负向几何／映射假设未被拒绝'
+    if mapping == 'zero-bank' and boot_title[:3] in ('Lit', 'Mit'):
+        assert model.native_header_guard, '必须由 ROM 内保护拦截，不能只靠模拟器拦截'
+        assert not model.erases and not model.program_pages, '保护必须发生在任何擦写之前'
+        assert model.failure['reason'] == 'observed-rom-boot-header-spin'
     return {'gameBase': game_base, 'selector': game_base >> 14, 'sectorSizeHypothesis': sector_size,
             'mappingHypothesis': mapping, 'expectedSuccess': expected_success, 'rejection': model.failure,
             'zeroBankBootTitle': boot_title if mapping == 'zero-bank' else None,
@@ -179,8 +189,10 @@ for game_base in (0x40000, 0x60000, 0x1000000, 0x3000000):
         cases.append(scenario(game_base, geometry))
     cases.append(scenario(game_base, 0x20000, 'zero-bank'))
 cases.append(scenario(0x40000, 0x20000, 'zero-bank', 'Lite'))
+for title in ('Mithras', 'Little', 'Fire', 'Mins'):
+    cases.append(scenario(0x40000, 0x20000, 'zero-bank', title))
 result = {'factoryHash': report['factoryHash'], 'nativeFlashHelpersExecutedInRam': True,
-          'unsafeHypothesesStoppedByModelNotByRom': True,
+          'zeroBankMitsAndLiteStoppedByRom': True, 'unsafeGeometryStillStoppedByModel': True,
           'cases': cases, 'hardwareReady': False,
           'limitations': ['窗口到物理数组的线性偏移为假设，未证明实卡控制寄存器的语义',
                           'Flash 状态同步完成，未模拟真实时序、断电、错误状态及保护位',

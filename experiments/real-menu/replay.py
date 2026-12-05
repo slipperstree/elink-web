@@ -98,9 +98,10 @@ except Exception:
     raise
 assert uc.reg_read(UC_ARM_REG_PC) == 0x03000000, '热键未进入原厂菜单 RAM 入口'
 assert bytes(uc.mem_read(0x03000000, 0x100)) == rom[layout['menuOffset']:layout['menuOffset'] + 0x100]
+assert bytes(uc.mem_read(0x03000cc0, 20)) == rom[layout['menuOffset'] + 0xcc0:layout['menuOffset'] + 0xcd4]
 result = {'factoryHash': report['factoryHash'], 'fixtureHash': hashlib.sha256(rom).hexdigest(),
           'startupToGame': True, 'idleIrqForwarded': True, 'hotkeyToMenu': True,
-          'menuBytesMatched': True, 'windowControlValues': controls,
+          'menuBytesMatched': True, 'runtimeBootGuardCopied': True, 'windowControlValues': controls,
           'flashEraseOrProgramExecuted': False, 'hardwareReady': False,
           'limitations': ['BIOS 显示复位建模为空操作', 'SRAM 窗口为 RAM 数组假设', 'EWRAM 前瞻读取按镜像建模', '未运行保存/载入和真实硬件']}
 (root / 'output/replay.json').write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf8')

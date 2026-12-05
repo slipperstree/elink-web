@@ -1,7 +1,8 @@
 {
   "factoryHash": "ee9e47844348448774abc2817651019354ceb12df910f6c3a44e171ff4cf4e7d",
   "nativeFlashHelpersExecutedInRam": true,
-  "unsafeHypothesesStoppedByModelNotByRom": true,
+  "zeroBankMitsAndLiteStoppedByRom": true,
+  "unsafeGeometryStillStoppedByModel": true,
   "cases": [
     {
       "gameBase": 262144,
@@ -59,12 +60,10 @@
       "mappingHypothesis": "zero-bank",
       "expectedSuccess": false,
       "rejection": {
-        "reason": "erase-or-program-outside-owned-block",
-        "address": 655360,
-        "length": 131072
+        "reason": "observed-rom-boot-header-spin"
       },
       "zeroBankBootTitle": "Mits",
-      "nativeHeaderGuardObserved": false,
+      "nativeHeaderGuardObserved": true,
       "eraseOperations": 0,
       "programPages": 0,
       "protectedDataPreserved": true,
@@ -127,12 +126,10 @@
       "mappingHypothesis": "zero-bank",
       "expectedSuccess": false,
       "rejection": {
-        "reason": "erase-or-program-outside-owned-block",
-        "address": 655360,
-        "length": 131072
+        "reason": "observed-rom-boot-header-spin"
       },
       "zeroBankBootTitle": "Mits",
-      "nativeHeaderGuardObserved": false,
+      "nativeHeaderGuardObserved": true,
       "eraseOperations": 0,
       "programPages": 0,
       "protectedDataPreserved": true,
@@ -195,12 +192,10 @@
       "mappingHypothesis": "zero-bank",
       "expectedSuccess": false,
       "rejection": {
-        "reason": "erase-or-program-outside-owned-block",
-        "address": 655360,
-        "length": 131072
+        "reason": "observed-rom-boot-header-spin"
       },
       "zeroBankBootTitle": "Mits",
-      "nativeHeaderGuardObserved": false,
+      "nativeHeaderGuardObserved": true,
       "eraseOperations": 0,
       "programPages": 0,
       "protectedDataPreserved": true,
@@ -263,11 +258,79 @@
       "mappingHypothesis": "zero-bank",
       "expectedSuccess": false,
       "rejection": {
+        "reason": "observed-rom-boot-header-spin"
+      },
+      "zeroBankBootTitle": "Mits",
+      "nativeHeaderGuardObserved": true,
+      "eraseOperations": 0,
+      "programPages": 0,
+      "protectedDataPreserved": true,
+      "snapshotMatched": false,
+      "hardwareReady": false
+    },
+    {
+      "gameBase": 262144,
+      "selector": 16,
+      "sectorSizeHypothesis": 131072,
+      "mappingHypothesis": "zero-bank",
+      "expectedSuccess": false,
+      "rejection": {
+        "reason": "observed-rom-boot-header-spin"
+      },
+      "zeroBankBootTitle": "Lite",
+      "nativeHeaderGuardObserved": true,
+      "eraseOperations": 0,
+      "programPages": 0,
+      "protectedDataPreserved": true,
+      "snapshotMatched": false,
+      "hardwareReady": false
+    },
+    {
+      "gameBase": 262144,
+      "selector": 16,
+      "sectorSizeHypothesis": 131072,
+      "mappingHypothesis": "zero-bank",
+      "expectedSuccess": false,
+      "rejection": {
+        "reason": "observed-rom-boot-header-spin"
+      },
+      "zeroBankBootTitle": "Mithras",
+      "nativeHeaderGuardObserved": true,
+      "eraseOperations": 0,
+      "programPages": 0,
+      "protectedDataPreserved": true,
+      "snapshotMatched": false,
+      "hardwareReady": false
+    },
+    {
+      "gameBase": 262144,
+      "selector": 16,
+      "sectorSizeHypothesis": 131072,
+      "mappingHypothesis": "zero-bank",
+      "expectedSuccess": false,
+      "rejection": {
+        "reason": "observed-rom-boot-header-spin"
+      },
+      "zeroBankBootTitle": "Little",
+      "nativeHeaderGuardObserved": true,
+      "eraseOperations": 0,
+      "programPages": 0,
+      "protectedDataPreserved": true,
+      "snapshotMatched": false,
+      "hardwareReady": false
+    },
+    {
+      "gameBase": 262144,
+      "selector": 16,
+      "sectorSizeHypothesis": 131072,
+      "mappingHypothesis": "zero-bank",
+      "expectedSuccess": false,
+      "rejection": {
         "reason": "erase-or-program-outside-owned-block",
         "address": 655360,
         "length": 131072
       },
-      "zeroBankBootTitle": "Mits",
+      "zeroBankBootTitle": "Fire",
       "nativeHeaderGuardObserved": false,
       "eraseOperations": 0,
       "programPages": 0,
@@ -282,10 +345,12 @@
       "mappingHypothesis": "zero-bank",
       "expectedSuccess": false,
       "rejection": {
-        "reason": "observed-native-lite-header-spin"
+        "reason": "erase-or-program-outside-owned-block",
+        "address": 655360,
+        "length": 131072
       },
-      "zeroBankBootTitle": "Lite",
-      "nativeHeaderGuardObserved": true,
+      "zeroBankBootTitle": "Mins",
+      "nativeHeaderGuardObserved": false,
       "eraseOperations": 0,
       "programPages": 0,
       "protectedDataPreserved": true,

@@ -1,10 +1,11 @@
 {
   "factoryHash": "ee9e47844348448774abc2817651019354ceb12df910f6c3a44e171ff4cf4e7d",
-  "fixtureHash": "4aa366cb1b8b0379c99f81f27345fcbddc24fa5da2bb0a007dc8acebb6c14ff8",
+  "fixtureHash": "d5a477ec57d6f7f5b289c7333e2e6a079f57f7a38544236808f6e7ede1238921",
   "startupToGame": true,
   "idleIrqForwarded": true,
   "hotkeyToMenu": true,
   "menuBytesMatched": true,
+  "runtimeBootGuardCopied": true,
   "windowControlValues": [
     32770
   ],
