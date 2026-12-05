@@ -1,0 +1,26 @@
+{
+  "date_asia_tokyo": "2026-12-06",
+  "session": "repair0000",
+  "before384_sha256": "33ea463e90b01bd969b31aa9509a6c70e11155ad979d0d9efc5bdf5ddef73f60",
+  "target256_sha256": "da2b3786010f3fd1fa04c4524e18ee17ccbd931740deedfc8c9cea37c0c303cf",
+  "after384_sha256": "2a4249b99971d8459a1d37ef60966e8db0c772bfa410a63d910102e578079fb5",
+  "boot128_sha256": "78954e06e26b273e37276988925e779451afc23fa5f36d3889a4c580245dd117",
+  "menu128_sha256": "5454be37e2f5cc1ba72b6fc97d46ad9e1b826b0756df056e58be7bd31e5a12ee",
+  "maker": "001C",
+  "device": "00FA",
+  "erases_reported": 5,
+  "pages_reported": 597,
+  "all_file_comparisons_passed": true,
+  "restored_boot_matches_previous_good": true,
+  "retained_boot_half_preserved": true,
+  "first_game_front128k_preserved": true,
+  "menu_changed_offsets": [
+    "0xe80",
+    "0xe81"
+  ],
+  "deleted_slot9_stays_deleted": true,
+  "slot9_save_address": "0x03F60000",
+  "journal_preserved": true,
+  "user_report": "GBA \u5361\u5e26\u5df2\u7ecf\u590d\u6d3b",
+  "limits": "\u4ec5\u6838\u5bf9\u56de\u4f20\u524d384KiB\u53ca\u672c\u6b21\u64cd\u4f5c\u65e5\u5fd7\uff1b\u672a\u590d\u6d4b\u6574\u5361\u6e38\u620f\u5b58\u6863\u3001RTS\u3001\u6240\u6709\u64e6\u9664\u8fb9\u754c\u6216\u5176\u4ed6\u578b\u53f7"
+}

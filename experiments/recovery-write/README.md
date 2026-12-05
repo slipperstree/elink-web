@@ -1,6 +1,8 @@
 # 本次事故专用 NDSL 擦除恢复程序 v0.1
 
-日期：2026-12-06（Asia/Tokyo）。用户明确授权尝试恢复。仅本地提交，不推送、不部署；尚未执行实卡擦除。这个版本是首次实机擦除验证，可能需要后续修复或外置编程器。
+日期：2026-12-06（Asia/Tokyo）。用户明确授权尝试恢复。仅本地提交，不推送、不部署。
+
+**本次恢复已成功，勿重复运行。** 用户报告“GBA 卡带已经复活”；回传 `repair0000` 日志及前后文件独立逐字节核对通过。此结果只验证这张卡、本次快照和实际经过的恢复路径，不代表其他型号、其他扇区或 RTS 功能已验证。下面保留当时操作说明用于追溯。
 
 ## 使用范围与前提
 
@@ -40,6 +42,8 @@
 `test-engine.c` 配合主机 GCC 执行真实 C 事务引擎：37 个场景，包括正常恢复、输入篡改、准备后数据变化、ID 不匹配、擦除失败/范围异常、邻接区变化、编程/读回失败与空指针拒绝。
 
 `python experiments/recovery-write/audit-hardware.py --pydeps <unicorn目录>`：从实际链接的 ARM ELF 重放硬件函数，逐条核对半字命令、地址边界、无效参数拒绝和中断使能恢复。仅模拟 RAM，不是实机擦除验证。报告见 `hardware-audit.json`。
+
+`python experiments/recovery-write/verify-physical-result.py`：独立核对实机 `repair0000` 的 before/target/after、菜单仅两字节变化、保留引导半区及游戏保护区；结果见 `physical-result-2026-12-06.json`。构建时生成的 `validation-result.json` 保留构建时尚未实测的历史状态，不覆盖成模拟即可代表实机的结论。
 
 ## 许可与来源
 
