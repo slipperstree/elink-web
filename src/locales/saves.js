@@ -1,3 +1,4 @@
+import { patchMessages } from './rom-patch.js';
 export const saveMessages = {
   en: {
     saveHistory: "Save backup history", saveHistoryHelp: "Before each import, the current save is automatically stored in this browser. Backups stay on this computer and are deleted if site data is cleared. Select a backup to download it or prepare a restore; restoring also backs up the current save first.",
@@ -108,3 +109,7 @@ export const saveMessages = {
     },
   },
 };
+for(const [language,extra] of Object.entries(patchMessages)) {
+  const errors={...saveMessages[language].errors,...extra.errors};
+  Object.assign(saveMessages[language],extra,{errors});
+}

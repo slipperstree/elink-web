@@ -89,3 +89,26 @@ test("refresh carries the existing profile across clearCart in the actual UI han
   assert.equal(state.error,null);
   assert.equal(state.busy,false);
 });
+
+test('non-SRAM ROMs require an explicit choice and patching uses the browser-stored bytes',async()=>{
+  const source=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  const start=source.indexOf('function romWriteBlocked()'),end=source.indexOf('\nfunction renderDialog',start);
+  const originalFile=new File([new Uint8Array(1024)],'game.gba');
+  const state={busy:false,profile:{model:3},snapshot:new Uint8Array(0x20000),replaceSlot:0,plan:{file:originalFile},preview:{file:originalFile,title:'GAME',saveMetadata:{compatible:false,patchable:true,library:'EEPROM_V120'}}};
+  const patched=new Uint8Array(1024).fill(0x42);let saved=0,downloadReads=0;
+  const context=vm.createContext({state,File,Uint8Array,progress(){},render(){},
+    patchRomToSram(){return{bytes:patched,metadata:{compatible:true,patched:true}};},
+    async savePatchedRom(bytes){assert.deepEqual(bytes,patched);saved++;return{id:'stored'};},
+    async loadPatchedRom(id){assert.equal(id,'stored');downloadReads++;return{data:patched.slice()};},
+    allocateRom(){return{slot:0,address:0x40000};},
+  });
+  vm.runInContext(source.slice(start,end),context);
+  assert.equal(context.romWriteBlocked(),true);
+  state.preview.saveDecision='original';assert.equal(context.romWriteBlocked(),false);assert.equal(state.plan.file,originalFile);
+  state.preview.saveDecision=null;await context.patchSelectedRom();
+  assert.equal(saved,1);assert.equal(downloadReads,1);assert.equal(context.romWriteBlocked(),false);
+  assert.deepEqual(new Uint8Array(await state.plan.file.arrayBuffer()),patched);
+  assert.equal(state.preview.file.name,'game-sram.gba');
+  state.plan={kind:'truncate'};state.preview={saveMetadata:{compatible:false}};
+  assert.equal(context.romWriteBlocked(),false,'save warnings do not block menu-only deletion');
+});

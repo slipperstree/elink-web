@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ELink simulated save UI test</title></head><body><div id="app"></div><script type="module">
 import { UsbCart, directory } from './usb-device.js';
+import { PATCH_BY_SAVE_TYPE } from '../src/vendor/gba-save-patcher/js/patchers/sram-data.js';
 const boot = new Uint8Array(0x20000).fill(0x53);
 boot.set(new Uint8Array(await (await fetch('./fixtures/boot-prefix.bin')).arrayBuffer()));
 const menu = directory([{ address: 0x40000, length: 0x20000, title: 'TEST GAME 1' }, { address: 0x60000, length: 0x20000, title: 'TEST GAME 2' }], 0x03ff0000);
@@ -30,5 +31,16 @@ sample.onclick = () => {
 new MutationObserver(() => {
   const dialog = document.querySelector('#operation-dialog');
   if (dialog?.open && !dialog.contains(sample)) dialog.append(sample);
+  if (dialog?.open && !dialog.contains(romSample)) dialog.append(romSample);
 }).observe(document.querySelector('#app'), { childList: true, subtree: true });
+const romSample=document.createElement('button');
+romSample.textContent='Use simulated EEPROM ROM';
+romSample.onclick=()=>{
+  const input=document.querySelector('#rom-file');if(!input)return;
+  const bytes=new Uint8Array(0x20000).fill(255);bytes.set(boot.subarray(0,192));
+  bytes.set(new TextEncoder().encode('EEPROM_V120\0'),0x200);
+  PATCH_BY_SAVE_TYPE.EEPROM_V120.steps.forEach((step,i)=>{for(const [offset,value]of step.identifier.checks)bytes[0x1000+i*0x1000+offset]=value;});
+  const transfer=new DataTransfer();transfer.items.add(new File([bytes],'simulated-rom.gba'));
+  input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}));
+};
 </script></body></html>

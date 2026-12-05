@@ -130,7 +130,7 @@ Development, feedback and releases are managed here. Select reusable fixes for t
 - USB VID/PID `3998:5893`, configuration 1/interface 0/alternate 0, and the complete GBA header (EA branch, logo, fixed byte and checksum) are checked. A generic GBA header alone is not an ELink identity. Profiles inferred from capacity or a 192-byte prefix are read-only; writes require a confirmed profile and a complete same-device baseline.
 - The map reflects the model’s **64 MiB address window for 512 Mbit carts, 128 MiB for 1 Gbit carts**, not detected physical capacity. The first 256 KiB is boot/menu, and save slots sit at the end. Internal gaps are distinct from the appendable tail. Unknown/malformed layouts disable writing.
 - Delete to end removes the selected game and all following entries from the menu (whole rows are cleared), reclaiming the continuous tail for new games. It updates only the menu; old ROM and save bytes remain until overwritten. The confirmation lists affected games and reclaimed space.
-- Append uses a consecutive free menu slot and the continuous tail, and reuses the cart’s own row fields. Replacement must fit within the selected game’s extent. The ROM header is normalized and a menu title is generated per card type. General ROM save patches and save-format conversion are not implemented.
+- Append uses a consecutive free menu slot and the continuous tail, and reuses the cart’s own row fields. Replacement must fit within the selected game’s extent. The ROM header is normalized and a menu title is generated per card type. SRAM patches are available for supported save libraries; save-format conversion is not implemented.
 - Clicking Write game checks that the menu snapshot is current and that the cart identity matches, then writes the ROM and menu.
 - ROM readback defaults on. Menu and complete 128 KiB boot verification are mandatory, including delete-to-end, even when ROM readback is explicitly disabled. The menu must match the saved same-device baseline. Failed verification prevents the finish command; no reads follow a successful finish command.
 - Successful reads save a 128 KiB boot and 128 KiB menu backup in browser IndexedDB. The dashboard offers an export to a computer file; diagnostics can export the most recently saved backup and protocol log. Clearing site data removes browser backups.
@@ -157,10 +157,23 @@ Menu glyphs are emboldened by one horizontal pixel with a blank column between
 characters. The browser preview uses black ink on white; this display palette
 does not alter the bitmap polarity or the cartridge menu's colors.
 
+### ROM save compatibility and SRAM patching
+
+Adding or replacing a ROM detects SRAM, EEPROM and FLASH library signatures. Non-SRAM and unknown results require an explicit choice to patch or continue with the original ROM. Native SRAM and confirmed complete SRAM patches do not receive the incompatibility prompt again.
+
+Detection and patch tables are adapted from [Lesserkuma/GBA_Save_Type_Patcher](https://github.com/Lesserkuma/GBA_Save_Type_Patcher), pinned at `34c375cae7dbfcf9369610b688d3a17ce7a1049a`. Complete hook sets and bounded, nonconflicting writes are required. Input files stay unchanged. EEPROM and standard FLASH saves up to 64 KiB are supported. FLASH1M's 128 KiB saves exceed the current save slot and are not automatically converted. Unknown/custom engines, Classic NES preprocessing, batteryless, RTC and waitstate patches are excluded. Static detection does not replace physical game-save acceptance.
+
+Patched ROMs are stored and verified locally before a download link or write plan is offered. Diagnostics can download the last saved patched ROM. Files up to 512 KiB prefer localStorage; quota failures and larger ROMs use IndexedDB with a localStorage index. Files are never uploaded. Clearing site data deletes these files.
+
 ## License
 
-Original project code, documentation and artwork are licensed under the
-[MIT License](LICENSE). Third-party materials are excluded from that grant:
+The integrated distribution containing the SRAM patcher follows
+[GPL-3.0-or-later](public/patcher-licenses/GPL-3.0.txt).
+Original MIT files retain their [MIT License](LICENSE-MIT) and copyright notices.
+See the [source/modification notice](public/patcher-licenses/NOTICE.txt) and
+[complete upstream notices](public/patcher-licenses/THIRD_PARTY_NOTICES.md).
+Complete source and modifications are published in this repository.
+The following resources retain their separate terms:
 
 - Fusion Pixel bitmap data (`src/menu-font.json`): SIL OFL 1.1;
   original and component notices are in [`public/menu-font-licenses`](public/menu-font-licenses).

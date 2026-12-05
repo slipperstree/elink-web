@@ -1,0 +1,18 @@
+SRAM patching incorporates modified source and patch tables from:
+Lesserkuma/GBA_Save_Type_Patcher
+https://github.com/Lesserkuma/GBA_Save_Type_Patcher/tree/34c375cae7dbfcf9369610b688d3a17ce7a1049a
+SPDX-License-Identifier: GPL-3.0-or-later AND MIT (where marked upstream)
+
+Integrated ELink application distribution: GPL-3.0-or-later.
+Original MIT files retain their original copyright and MIT permissions.
+Vendor initialization firmware and fonts keep their separate existing terms.
+Full GPL text: GPL-3.0.txt
+Complete upstream notices: THIRD_PARTY_NOTICES.md
+Complete ELink source and modifications: https://github.com/slipperstree/elink-web
+
+Modifications: extracted non-batteryless SRAM conversion tables; adapted
+atomic hook planning and EEPROM V110 trampoline placement; added full
+replacement-pattern recognition and ELink 64 KiB save-capacity checks.
+No batteryless, RTC, waitstate, Classic NES prepatch or FLASH1M mapper
+conversion is included. All upstream authors retain their copyrights.
+Patch tables retain MIT-attributed portions by Metroid Maniac (2023).
