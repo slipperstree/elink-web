@@ -38,6 +38,8 @@ ArcheyChen/GBA-RTS-PATCH 实现了通过 ROM 注入代码保存和恢复 GBA 运
 
 ## 来源
 
+后续实验：同日开始在独立分支 `experiment/rts-layout-2026-12-05` 实现[离线布局模型](../experiments/rts/README.md)，验证扩大 ROM 后的空间分配和独占扇区范围。该实验没有访问真实硬件，不能替代运行时地址映射与擦写验证。用户允许尝试游戏数据损坏，但其“清空菜单等于清洗游戏区”的假设已明确纠正，不将其作为引导损坏可通过清菜单恢复的依据。
+
 - [README 与许可](https://github.com/ArcheyChen/GBA-RTS-PATCH/blob/731f32f2332e95282068edaa4d2d82a01aaa8aaf/README.md)
 - [C 补丁器](https://github.com/ArcheyChen/GBA-RTS-PATCH/blob/731f32f2332e95282068edaa4d2d82a01aaa8aaf/patcher.c)
 - [运行时 payload](https://github.com/ArcheyChen/GBA-RTS-PATCH/blob/731f32f2332e95282068edaa4d2d82a01aaa8aaf/payload.c)

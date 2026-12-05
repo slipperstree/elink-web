@@ -1,0 +1,19 @@
+{
+  "upstream": "https://github.com/ArcheyChen/GBA-RTS-PATCH",
+  "commit": "731f32f2332e95282068edaa4d2d82a01aaa8aaf",
+  "compiler": "arm-none-eabi-gcc.exe (Wonderful toolchain) 16.2.0\r",
+  "payloadLength": 5644,
+  "sha256": "47bf0363d20c098433f2a5bf71fcc1ce734c96db7213c5c9afa7b7c1e0f2ab52",
+  "headerBytes": 24,
+  "entryOffset": 184,
+  "entryMatchesSymbol": true,
+  "webHardcodedOffset": 16,
+  "webOffsetMatchesEntrypoint": false,
+  "hardwareTested": false,
+  "sources": {
+    "payload.c": "3f297f77e2b77e869fab64415df24dc619ca6e00ef64f6fda7c94a396856bcfe",
+    "payload_header.h": "b389f0295b8b16335b71322519e60b06bee1666eca210be229cbd69d9c4ab8b8",
+    "payload.ld": "8b3823a1009e4d03aa05c5f9b820ffd2e0753f06f2a59b60578baf6c87181d37"
+  },
+  "note": "Whitespace-normalized analysis copies; upstream license retained in README. No hardware access or source incorporation into the GPL website."
+}

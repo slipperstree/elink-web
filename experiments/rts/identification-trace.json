@@ -1,0 +1,118 @@
+{
+  "scope": "Offline Unicorn memory trace only; no device APIs or cartridge handles.",
+  "model": "Array reads stay constant; command stores are rolled back before the next instruction.",
+  "payload_sha256": "47bf0363d20c098433f2a5bf71fcc1ce734c96db7213c5c9afa7b7c1e0f2ab52",
+  "upstream_commit": "731f32f2332e95282068edaa4d2d82a01aaa8aaf",
+  "rows": [
+    {
+      "helper": "identify_flash_1",
+      "result": 0,
+      "stores_attempted_in_emulator": [
+        {
+          "bus_address": "0x8000000",
+          "size": 2,
+          "value": "0xff"
+        },
+        {
+          "bus_address": "0x8000000",
+          "size": 2,
+          "value": "0x90"
+        },
+        {
+          "bus_address": "0x8000000",
+          "size": 2,
+          "value": "0xff"
+        }
+      ]
+    },
+    {
+      "helper": "identify_flash_2",
+      "result": 0,
+      "stores_attempted_in_emulator": [
+        {
+          "bus_address": "0x8000000",
+          "size": 2,
+          "value": "0xf0"
+        },
+        {
+          "bus_address": "0x8000aaa",
+          "size": 2,
+          "value": "0xa9"
+        },
+        {
+          "bus_address": "0x8000554",
+          "size": 2,
+          "value": "0x56"
+        },
+        {
+          "bus_address": "0x8000aaa",
+          "size": 2,
+          "value": "0x90"
+        },
+        {
+          "bus_address": "0x8000000",
+          "size": 2,
+          "value": "0xf0"
+        }
+      ]
+    },
+    {
+      "helper": "identify_flash_3",
+      "result": 0,
+      "stores_attempted_in_emulator": [
+        {
+          "bus_address": "0x8000000",
+          "size": 2,
+          "value": "0xf0"
+        },
+        {
+          "bus_address": "0x8000aaa",
+          "size": 2,
+          "value": "0xaa"
+        },
+        {
+          "bus_address": "0x8000554",
+          "size": 2,
+          "value": "0x55"
+        },
+        {
+          "bus_address": "0x8000aaa",
+          "size": 2,
+          "value": "0x90"
+        },
+        {
+          "bus_address": "0x8000000",
+          "size": 2,
+          "value": "0xf0"
+        }
+      ]
+    },
+    {
+      "helper": "identify_flash_4",
+      "result": 0,
+      "stores_attempted_in_emulator": [
+        {
+          "bus_address": "0x8000000",
+          "size": 2,
+          "value": "0xff"
+        },
+        {
+          "bus_address": "0x8000000",
+          "size": 2,
+          "value": "0x90"
+        },
+        {
+          "bus_address": "0x8000000",
+          "size": 2,
+          "value": "0xff"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Not a real Flash/mapper model.",
+    "No erase or programming helper executed.",
+    "No ELink mapping, geometry or identification verified.",
+    "Absence of the dedicated ELink control sequence applies only to these four compiled helper paths."
+  ]
+}
