@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Real 菜单 · 本地实验</title>
+<style>
+body{font:16px/1.7 system-ui,sans-serif;background:#f4f3fa;color:#292438;margin:0}main{max-width:850px;margin:40px auto;padding:28px;background:white;border-radius:20px;box-shadow:0 10px 40px #35206312}h1{font-size:26px}.notice{background:#fff6d9;padding:16px;border-radius:12px}label{display:block;margin:20px 0}button,.button{font:inherit;border:0;border-radius:10px;padding:10px 18px;background:#6550ce;color:white;cursor:pointer;text-decoration:none;display:inline-block;margin:6px}button:disabled{opacity:.45;cursor:default}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f4fa;padding:16px;border-radius:12px}input[type=file]{max-width:100%}.error{color:#ae263b}.links{margin-top:18px}a{color:#6550ce}table{width:100%;border-collapse:collapse}td{padding:8px;border-bottom:1px solid #ddd}
+</style>
+<main>
+<a href="/">← 返回 ELink 工具</a>
+<h1>Real 菜单 <small>本地实验</small></h1>
+<p class="notice">仅生成实验 ROM 与诊断报告，不连接 USB。当前仅面向 Mits512M V3.39C。尚未验证运行时地址映射，生成成功不代表可以安全烧录。热键：L + R + Start。</p>
+<p id="assets">正在校验本地原厂资源…</p>
+<label>选择 ROM <input id="rom" type="file" accept=".gba"></label>
+<label><input id="enabled" type="checkbox"> 开启 Real 菜单（实验功能，默认关闭）</label>
+<label><input id="sram" type="checkbox" checked> 需要时先打 SRAM 存档补丁（推荐）</label>
+<p id="save"></p>
+<table id="preview"></table>
+<button id="generate" disabled>生成实验 ROM</button>
+<p id="error" class="error" role="alert"></p>
+<div id="downloads" class="links"></div>
+<details><summary>诊断报告</summary><pre id="report">尚未生成</pre></details>
+</main>
+<script type="module" src="./lab.js"></script>
+</html>

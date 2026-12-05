@@ -1,0 +1,19 @@
+{
+  "factoryHash": "ee9e47844348448774abc2817651019354ceb12df910f6c3a44e171ff4cf4e7d",
+  "fixtureHash": "4aa366cb1b8b0379c99f81f27345fcbddc24fa5da2bb0a007dc8acebb6c14ff8",
+  "startupToGame": true,
+  "idleIrqForwarded": true,
+  "hotkeyToMenu": true,
+  "menuBytesMatched": true,
+  "windowControlValues": [
+    32770
+  ],
+  "flashEraseOrProgramExecuted": false,
+  "hardwareReady": false,
+  "limitations": [
+    "BIOS 显示复位建模为空操作",
+    "SRAM 窗口为 RAM 数组假设",
+    "EWRAM 前瞻读取按镜像建模",
+    "未运行保存/载入和真实硬件"
+  ]
+}

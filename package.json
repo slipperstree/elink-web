@@ -7,7 +7,9 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "prepare:real-menu": "node experiments/real-menu/prepare.mjs",
+    "real-menu:fixture": "node experiments/real-menu/fixture.mjs"
   },
   "devDependencies": {
     "vite": "^8.0.0"
