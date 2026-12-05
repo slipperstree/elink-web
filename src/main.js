@@ -64,6 +64,7 @@ const state = {
   error: null,
   result: null,
   resultKind: "rom",
+  resultPatchedRom: null,
   log: [],
   revision: 0,
 };
@@ -242,6 +243,10 @@ function render() {
     } catch (error) { state.error = error; render(); }
   };
   document.querySelector("#save-history").onclick = openSaveHistory;
+    document.querySelector('#download-result-rom')?.addEventListener('click', async () => {
+      try {const rom=await loadPatchedRom(state.resultPatchedRom.id);saveFile(new Blob([rom.data]),rom.name);}
+      catch(error){state.error=error;render();}
+    });
   document.querySelector("#patched-rom-download").onclick = async () => {
     try {const rom=await latestPatchedRom();saveFile(new Blob([rom.data]),rom.name);}
     catch(error){state.error=error;render();}
@@ -357,7 +362,7 @@ function resultBanner() {
     truncate: "deleteFinishBody",
     save: "saveFinishBody",
   }[state.resultKind];
-  return `<section class="notice ${failed ? "error" : "success"}" role="status"><h2>${label(titleKey)}</h2><p>${label(failed ? "recoveryBody" : bodyKey)}</p><button class="secondary" id="retry">${label("retry")}</button></section>`;
+  return `<section class="notice ${failed ? "error" : "success"}" role="status"><h2>${label(titleKey)}</h2><p>${label(failed ? "recoveryBody" : bodyKey)}</p>${!failed && state.resultKind === "rom" && state.resultPatchedRom ? `<p>${label("romPatchSaved")}</p><button class="primary patched-rom-button" id="download-result-rom">${label("patchedRomDownload")}</button>` : ""}<button class="secondary" id="retry">${label("retry")}</button></section>`;
 }
 
 async function connect(cold, reuse = false) {
@@ -631,7 +636,9 @@ function operationDetails(entry) {
     <dl>
       ${entry ? `<dt>${label("original")}</dt><dd>${escape(entry.title || t("untitled"))}</dd><dt>${label("originalSpace")}</dt><dd>${size(entry.length)}</dd>` : ""}
       ${preview ? `<dt>${label("newTitle")}</dt><dd data-new-title>${escape(preview.title)}</dd><dt>${label("requiredSpace")}</dt><dd>${size(preview.length)}</dd>` : ""}
+      ${preview?.saveMetadata && !preview.error ? `<dt>${label('romSaveType')}</dt><dd>${escape(preview.saveMetadata.library || t('romSaveUnknown'))}${preview.saveMetadata.patched ? ' · '+label('romAlreadyPatched') : ''}</dd>` : ''}
     </dl>
+    ${saveCompatibilityDetails()}
     ${reason ? `<div class="replacement-result error" role="alert"><strong>${label(entry ? "cannotReplace" : "cannotWrite")}</strong><p>${escape(reason)}</p></div>` : ""}
     ${entry && state.plan ? `<div class="replacement-result success" role="status">${label("canReplace")}</div>` : ""}
   </section>`;
@@ -659,27 +666,31 @@ function saveCompatibilityDetails() {
   const preview=state.preview;
   if(!preview?.saveMetadata || preview.error)return '';
   const meta=preview.saveMetadata;
-  return `<section class="preview"><h3>${label('romSaveType')}</h3><p>${escape(meta.library||t('romSaveUnknown'))}${meta.patched?' · '+label('romAlreadyPatched'):''}</p>
-    ${meta.compatible?`<p class="success-text">${label('romSramCompatible')}</p>`:`<p class="notice">${label(meta.oversized?'romSaveTooLarge':'romSaveWarning')}</p><div class="diagnostic-actions"><button class="secondary" id="patch-sram" ${!meta.patchable?'disabled':''}>${label('romPatchSram')}</button><button class="secondary" id="keep-rom">${label('romKeepOriginal')}</button></div>${!meta.patchable?`<p class="muted small">${label('romPatchUnsupported')}</p>`:''}${preview.saveDecision==='original'?`<p>${label('romKeepConfirmed')}</p>`:''}`}
-    ${preview.patchedRom?`<p class="success-text">${label('romPatchSaved')}</p><a href="#patched-rom" id="download-patched-rom">${label('patchedRomDownload')}</a>`:''}</section>`;
+  return meta.compatible ? `<p class="success-text">${label('romSramCompatible')}</p>` : `<div class="rom-save-options"><p class="notice">${label(meta.oversized?'romSaveTooLarge':meta.patchable?'romSaveWarning':'romPatchUnsupported')}</p><div class="diagnostic-actions" role="group" aria-label="${label('romSaveType')}"><button class="secondary rom-save-choice" id="patch-sram" aria-pressed="${preview.saveDecision==='patch'}" ${!meta.patchable?'disabled':''}>${label('romPatchSram')}</button><button class="secondary rom-save-choice" id="keep-rom" aria-pressed="${preview.saveDecision==='original'}">${label('romKeepOriginal')}</button></div></div>`;
+}
+
+function selectRomSaveDecision(decision) {
+  if(state.busy || !state.preview?.saveMetadata || (decision==='patch' && !state.preview.saveMetadata.patchable))return;
+  state.preview.saveDecision=decision;
+  document.querySelector('#patch-sram')?.setAttribute('aria-pressed',String(decision==='patch'));
+  document.querySelector('#keep-rom')?.setAttribute('aria-pressed',String(decision==='original'));
+  const write=document.querySelector('#write');
+  if(write)write.disabled=Boolean(romWriteBlocked() || document.querySelector('#menu-name')?.getAttribute('aria-invalid')==='true');
 }
 
 async function patchSelectedRom() {
   const preview=state.preview;
-  if(state.busy || !preview?.saveMetadata?.patchable)return;
-  state.busy=true;state.error=null;progress('patchingRom');
-  try {
-    const bytes=new Uint8Array(await preview.file.arrayBuffer());
-    const result=patchRomToSram(bytes);
-    const name=preview.file.name.replace(/\.gba$/i,'')+'-sram.gba';
-    const record=await savePatchedRom(result.bytes,name,preview.saveMetadata.library);
-    const stored=await loadPatchedRom(record.id);
-    const file=new File([stored.data],name);
-    const allocation=allocateRom(state.snapshot,file.size,state.replaceSlot,state.profile);
-    preview.file=file;preview.saveMetadata=result.metadata;preview.saveDecision='patched';preview.patchedRom=record;
-    state.plan={profile:state.profile,menu:state.snapshot.slice(),file,title:preview.title,allocation};
-  } catch(error){state.error=error;}
-  finally{state.busy=false;render();}
+  if(!preview?.saveMetadata?.patchable)throw new Error('sramUnsupported');
+  progress('patchingRom');
+  const bytes=new Uint8Array(await preview.file.arrayBuffer());
+  const result=patchRomToSram(bytes);
+  const name=preview.file.name.replace(/\.gba$/i,'')+'-sram.gba';
+  const record=await savePatchedRom(result.bytes,name,preview.saveMetadata.library);
+  const stored=await loadPatchedRom(record.id);
+  const file=new File([stored.data],name);
+  const allocation=allocateRom(state.snapshot,file.size,state.replaceSlot,state.profile);
+  preview.file=file;preview.saveMetadata=result.metadata;preview.saveDecision='patched';preview.patchedRom=record;
+  state.plan={profile:state.profile,menu:state.snapshot.slice(),file,title:preview.title,allocation};
 }
 
 function renderDialog() {
@@ -700,7 +711,6 @@ function renderDialog() {
       state.busy
         ? `<div class="operation-progress" role="status"><span class="spinner"></span><h3>${label(state.phase)}</h3>${state.progress ? `<progress max="${state.progress.total}" value="${state.progress.done}"></progress><p class="mono small">${size(state.progress.done)} / ${size(state.progress.total)}</p>` : ""}<p class="muted">${label("busyNote")}</p></div>`
         : `${truncating ? truncateDetails(state.plan) : `<label class="file-label" for="rom-file">${label("file")}</label><input type="file" id="rom-file" accept=".gba"><p class="small muted">${escape(state.preview?.file.name || t("noFile"))}</p>${state.preview && !state.preview.error ? `<section class="menu-name-editor"><label class="file-label" for="menu-name">${label("menuName")}</label><input type="text" id="menu-name" value="${escape(state.preview.title)}" aria-describedby="menu-name-hint menu-name-error" autocomplete="off" spellcheck="false"><p id="menu-name-hint" class="small muted">${label("menuNameHint")}</p><p id="menu-name-error" class="small error-text" role="alert"></p><div class="menu-name-preview"><span class="small muted">${label("cartMenuPreview")}</span><canvas id="menu-title-preview" role="img"></canvas></div></section>` : ""}${operationDetails(entry)}`}
-      ${truncating ? '' : saveCompatibilityDetails()}
       ${state.error ? errorBanner() : ""}
       ${truncating ? "" : `<label class="verify-option"><input type="checkbox" role="switch" id="verify-readback" ${state.verifyAfterWrite ? "checked" : ""}>${label("verifyAfterWrite")}</label>`}
       <div class="dialog-actions"><button class="secondary" id="cancel-modal">${label("cancel")}</button><button class="primary ${truncating ? "danger-button" : ""}" id="write" ${romWriteBlocked() ? "disabled" : ""}>${truncating ? escape(t("confirmDelete", { count: state.plan.removed.length })) : label("confirmWrite")}</button></div>`
@@ -754,7 +764,7 @@ function renderDialog() {
         const bytes=new Uint8Array(await file.arrayBuffer());
         if(revision!==state.revision || !state.modal)return;
         preview.saveMetadata=inspectRomSave(bytes);
-        preview.saveDecision=null;
+        preview.saveDecision=preview.saveMetadata.patchable?'patch':null;
         state.plan = {
           profile: state.profile,
           menu: state.snapshot.slice(),
@@ -805,26 +815,29 @@ function renderDialog() {
       state.verifyAfterWrite = event.target.checked;
     });
   document.querySelector("#write")?.addEventListener("click", writeOperation);
-  document.querySelector('#patch-sram')?.addEventListener('click',patchSelectedRom);
-  document.querySelector('#keep-rom')?.addEventListener('click',()=>{state.preview.saveDecision='original';render();});
-  document.querySelector('#download-patched-rom')?.addEventListener('click',async event=>{
-    event.preventDefault();
-    try {const rom=await loadPatchedRom(state.preview.patchedRom.id);saveFile(new Blob([rom.data]),rom.name);}
-    catch(error){state.error=error;render();}
-  });
+  document.querySelector('#patch-sram')?.addEventListener('click',()=>selectRomSaveDecision('patch'));
+  document.querySelector('#keep-rom')?.addEventListener('click',()=>selectRomSaveDecision('original'));
 }
 
 async function writeOperation() {
   if (romWriteBlocked() || state.busy) return;
-  const plan = state.plan;
+  let plan = state.plan;
   const device = state.device;
   const verifyAfterWrite = plan.kind === "truncate" || state.verifyAfterWrite;
   state.resultKind = plan.kind || "rom";
   state.busy = true;
   state.error = null;
+  state.resultPatchedRom = null;
+  let usbStarted = false;
   progress("checking");
   try {
+    if(plan.kind !== 'truncate' && state.preview?.saveDecision==='patch') {
+      await patchSelectedRom();
+      plan=state.plan;
+    }
+    usbStarted=true;
     await applyPlan(device, plan, progress, { verifyAfterWrite });
+    state.resultPatchedRom=state.preview?.patchedRom || null;
     state.result = verifyAfterWrite ? "verified" : "success";
     log("complete", { operation: state.resultKind, verifyAfterWrite });
   } catch (error) {
@@ -833,8 +846,8 @@ async function writeOperation() {
     if (error.writingStarted) state.result = "recovery";
   } finally {
     state.busy = false;
-    state.modal = false;
-    clearCart();
+    state.modal = !usbStarted;
+    if(usbStarted)clearCart();
     render();
   }
 }

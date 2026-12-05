@@ -151,7 +151,7 @@ USB 协议帧、ROM 头部规范化、菜单布局和 SHOW 初始化流程基于
 
 ### ROM 存档兼容与 SRAM 补丁
 
-新增或替换 ROM 时会识别 SRAM、EEPROM、FLASH 存档库。检测到非 SRAM 或未知类型时，页面会提示可能无法正常存档，要求选择「打 SRAM 补丁」或「保持原 ROM 继续」，不会未经选择直接写入。原生 SRAM 以及能确认已完成 SRAM 转换的 ROM 不会重复提示或重复打补丁。
+新增或替换 ROM 时会识别 SRAM、EEPROM、FLASH 存档库。检测到可转换的非 SRAM 类型时，默认选中「打 SRAM 存档补丁(推荐)」，也可切换为「保持原 ROM 继续」。选择只更新状态；点击写入时才生成、保存并校验补丁 ROM，随后继续烧录，完成后提供下载按钮。未知或不支持的类型仍需明确选择原 ROM。原生 SRAM 以及能确认已完成 SRAM 转换的 ROM 不会重复提示或重复打补丁。
 
 补丁基于 [Lesserkuma/GBA_Save_Type_Patcher](https://github.com/Lesserkuma/GBA_Save_Type_Patcher) 的识别逻辑和补丁表，固定来源提交 `34c375cae7dbfcf9369610b688d3a17ce7a1049a`。只有完整函数组匹配且所有写入范围合法才使用结果；原文件不变。当前支持 EEPROM 和不超过 64 KiB 的标准 FLASH 转换；FLASH1M 的 128 KiB 存档超过现有存档槽，不自动转换。未知库、自定义引擎、Classic NES 特殊预处理、无电池方案、RTC 和等待周期补丁不在本次范围内。识别是静态分析，仍需实机验证具体游戏的存档。
 

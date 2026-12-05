@@ -862,6 +862,25 @@ input[type="file"]::file-selector-button {
 .preview dt {
   color: #998aa6;
 }
+.rom-save-options .notice {
+  margin-top: 12px;
+  padding: 12px 14px;
+}
+.rom-save-options .diagnostic-actions {
+  margin-top: 14px;
+}
+.rom-save-choice {
+  border: 2px solid transparent;
+}
+.rom-save-choice[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: #eee6fc;
+  color: #50318a;
+  box-shadow: 0 0 0 1px #7955b51a;
+}
+.patched-rom-button {
+  margin-right: 12px;
+}
 .preview dd {
   margin: 0;
   text-align: right;

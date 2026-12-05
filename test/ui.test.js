@@ -90,25 +90,37 @@ test("refresh carries the existing profile across clearCart in the actual UI han
   assert.equal(state.busy,false);
 });
 
-test('non-SRAM ROMs require an explicit choice and patching uses the browser-stored bytes',async()=>{
+test('ROM patch choices stay in place and writing patches the browser-stored bytes before USB',async()=>{
   const source=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
   const start=source.indexOf('function romWriteBlocked()'),end=source.indexOf('\nfunction renderDialog',start);
   const originalFile=new File([new Uint8Array(1024)],'game.gba');
   const state={busy:false,profile:{model:3},snapshot:new Uint8Array(0x20000),replaceSlot:0,plan:{file:originalFile},preview:{file:originalFile,title:'GAME',saveMetadata:{compatible:false,patchable:true,library:'EEPROM_V120'}}};
-  const patched=new Uint8Array(1024).fill(0x42);let saved=0,downloadReads=0;
-  const context=vm.createContext({state,File,Uint8Array,progress(){},render(){},
-    patchRomToSram(){return{bytes:patched,metadata:{compatible:true,patched:true}};},
+  const patched=new Uint8Array(1024).fill(0x42);let saved=0,downloadReads=0,writes=0,failPatch=false;
+  const events=[],nodes=new Map(['#patch-sram','#keep-rom','#write'].map(id=>[id,{setAttribute(k,v){this[k]=v;}}]));
+  const context=vm.createContext({state,File,Uint8Array,document:{querySelector:s=>nodes.get(s)},progress(){},render(){},log(){},clearCart(){state.preview=null;state.plan=null;},
+    patchRomToSram(){events.push('patch');if(failPatch)throw Error('sramPatchFailed');return{bytes:patched,metadata:{compatible:true,patched:true}};},
     async savePatchedRom(bytes){assert.deepEqual(bytes,patched);saved++;return{id:'stored'};},
     async loadPatchedRom(id){assert.equal(id,'stored');downloadReads++;return{data:patched.slice()};},
     allocateRom(){return{slot:0,address:0x40000};},
+    async applyPlan(device,plan){events.push('usb');writes++;assert.deepEqual(new Uint8Array(await plan.file.arrayBuffer()),patched);},
   });
   vm.runInContext(source.slice(start,end),context);
   assert.equal(context.romWriteBlocked(),true);
-  state.preview.saveDecision='original';assert.equal(context.romWriteBlocked(),false);assert.equal(state.plan.file,originalFile);
-  state.preview.saveDecision=null;await context.patchSelectedRom();
-  assert.equal(saved,1);assert.equal(downloadReads,1);assert.equal(context.romWriteBlocked(),false);
-  assert.deepEqual(new Uint8Array(await state.plan.file.arrayBuffer()),patched);
-  assert.equal(state.preview.file.name,'game-sram.gba');
+  context.selectRomSaveDecision('original');assert.equal(context.romWriteBlocked(),false);assert.equal(state.plan.file,originalFile);
+  assert.equal(nodes.get('#keep-rom')['aria-pressed'],'true');
+  context.selectRomSaveDecision('patch');
+  assert.equal(nodes.get('#patch-sram')['aria-pressed'],'true');assert.equal(nodes.get('#keep-rom')['aria-pressed'],'false');
+  assert.equal(saved,0,'choosing a patch must not run it');assert.equal(state.plan.file,originalFile);
+  const wStart=source.indexOf('async function writeOperation()'),wEnd=source.indexOf('\nnavigator.usb?',wStart);
+  vm.runInContext(source.slice(wStart,wEnd),context);
+  await context.writeOperation();
+  assert.equal(saved,1);assert.equal(downloadReads,1);
+  assert.deepEqual(events,['patch','usb']);assert.equal(writes,1);assert.equal(state.resultPatchedRom.id,'stored');
+  assert.equal(state.result,'success');assert.equal(state.busy,false);assert.equal(state.modal,false);
+  state.plan={file:originalFile};state.preview={file:originalFile,title:'GAME',saveMetadata:{compatible:false,patchable:true},saveDecision:'patch'};
+  failPatch=true;await context.writeOperation();
+  assert.equal(writes,1,'patch failure must not open USB');assert.equal(state.modal,true);assert.equal(state.preview.file,originalFile);
+  assert.equal(state.error.message,'sramPatchFailed');
   state.plan={kind:'truncate'};state.preview={saveMetadata:{compatible:false}};
   assert.equal(context.romWriteBlocked(),false,'save warnings do not block menu-only deletion');
 });

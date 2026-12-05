@@ -159,7 +159,7 @@ does not alter the bitmap polarity or the cartridge menu's colors.
 
 ### ROM save compatibility and SRAM patching
 
-Adding or replacing a ROM detects SRAM, EEPROM and FLASH library signatures. Non-SRAM and unknown results require an explicit choice to patch or continue with the original ROM. Native SRAM and confirmed complete SRAM patches do not receive the incompatibility prompt again.
+Adding or replacing a ROM detects SRAM, EEPROM and FLASH library signatures. Supported non-SRAM results default to the recommended SRAM save patch. Choosing an option only updates the selection; writing generates and stores the patch before continuing to flash. A download button is shown on completion. Unknown or unsupported results still require an explicit choice to use the original ROM. Native SRAM and confirmed complete SRAM patches do not receive the incompatibility prompt again.
 
 Detection and patch tables are adapted from [Lesserkuma/GBA_Save_Type_Patcher](https://github.com/Lesserkuma/GBA_Save_Type_Patcher), pinned at `34c375cae7dbfcf9369610b688d3a17ce7a1049a`. Complete hook sets and bounded, nonconflicting writes are required. Input files stay unchanged. EEPROM and standard FLASH saves up to 64 KiB are supported. FLASH1M's 128 KiB saves exceed the current save slot and are not automatically converted. Unknown/custom engines, Classic NES preprocessing, batteryless, RTC and waitstate patches are excluded. Static detection does not replace physical game-save acceptance.
 
