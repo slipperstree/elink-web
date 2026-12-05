@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="480" height="300" viewBox="0 0 480 300" role="img" aria-labelledby="title desc">
   <title id="title">elink2 second-generation GBA flash cartridge</title>
-  <desc id="desc">Dark purple-grey cartridge with a red label, gold plus signs and the elink2 logo. Simplified illustration based on the original cartridge.</desc>
+  <desc id="desc">elink2 illustration with the same burgundy label as elink, a connected gold wordmark and a red 1G capacity marking.</desc>
   <defs>
     <linearGradient id="shell" x2=".25" y2="1"><stop stop-color="#53505f"/><stop offset=".45" stop-color="#393644"/><stop offset="1" stop-color="#26232f"/></linearGradient>
-    <linearGradient id="label" x2=".85" y2="1"><stop stop-color="#ef4667"/><stop offset=".55" stop-color="#ce294d"/><stop offset="1" stop-color="#a51d3a"/></linearGradient>
-    <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff5a8"/><stop offset=".47" stop-color="#fffbd7"/><stop offset="1" stop-color="#edc75d"/></linearGradient>
+    <linearGradient id="label" x2=".85" y2="1"><stop stop-color="#973a34"/><stop offset="1" stop-color="#651e22"/></linearGradient>
+    <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff3a0"/><stop offset=".47" stop-color="#fff9ce"/><stop offset="1" stop-color="#e3bd58"/></linearGradient>
     <filter id="shadow" x="-20%" y="-20%" width="140%" height="155%"><feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#22223b" flood-opacity=".16"/></filter>
     <path id="plus" d="M-5-14h10v9h9V5H5v9H-5V5h-9V-5h9Z"/>
   </defs>
@@ -14,7 +14,7 @@
     <path d="M104 50 130 42H351L377 50Z" fill="#19171f" stroke="#777081" stroke-width="1.2"/>
     <path d="M72 244H408M76 249H404" stroke="#a29aac" stroke-opacity=".3"/>
     <rect x="84" y="83" width="312" height="145" rx="12" fill="#211d29" stroke="#93889e" stroke-opacity=".6" stroke-width="2"/>
-    <rect x="89" y="87" width="302" height="137" rx="10" fill="url(#label)" stroke="#ffb0b3" stroke-opacity=".5"/>
+    <rect x="89" y="87" width="302" height="137" rx="10" fill="url(#label)" stroke="#c47863" stroke-opacity=".4"/>
     <g fill="url(#gold)" opacity=".97">
       <use href="#plus" transform="translate(112 151) scale(1.2)"/>
       <use href="#plus" transform="translate(137 111) scale(.43)"/>
@@ -22,19 +22,21 @@
       <use href="#plus" transform="translate(189 106) scale(.55)"/>
       <use href="#plus" transform="translate(136 191) scale(.7)"/>
       <use href="#plus" transform="translate(172 212) scale(.7)"/>
-      <use href="#plus" transform="translate(115 212) scale(.35)"/>
+      <use href="#plus" transform="translate(110 195) scale(.28)"/>
       <use href="#plus" transform="translate(199 193) scale(.4)"/>
     </g>
     <g fill="#fff2c5" font-family="Arial, Helvetica, sans-serif" text-anchor="end" font-weight="700">
       <text x="374" y="107" font-size="9" letter-spacing=".5">GameBoy Advance</text>
       <text x="374" y="121" font-size="13" letter-spacing=".4">Expansion Card</text>
     </g>
-    <g fill="url(#gold)" transform="translate(169 129) skewX(-12) scale(.70 .82)" aria-label="elink2">
-      <path fill-rule="evenodd" d="M18 18H52V44H18V51H49V66H0V35Q0 18 18 18ZM18 29V34H35V29Z"/>
-      <path d="M61 0H81V66H61ZM91 0H111V12H91ZM91 18H111V66H91ZM121 18H154Q172 18 172 35V66H152V37Q152 33 147 33H141V66H121ZM182 0H202V36L217 18H241L220 41 239 66H215L202 47V66H182ZM251 0H281Q300 0 300 18V26Q300 35 291 42L273 52H300V66H247V52L276 30Q281 26 281 21V18Q281 14 275 14H251Z"/>
+    <g id="elink2-wordmark" fill="url(#gold)" transform="translate(218 130) scale(.275 .37)" aria-label="elink2">
+      <path fill-rule="evenodd" d="M0 0H60L54 30V36L131 37L116 118V124H130L147 38L279 39Q289 40 295 50V82H309L322 4L382 5L374 69L417 42H459V46L425 65L460 139V141H391L377 101H368L361 140H302L305 103V97H291L284 139H224L236 62L234 60H203L192 125Q191 132 186 137H143L141 136H51L67 52L50 51L32 135L-163 134L-190 133Q-198 130-198 124V109L-180 42Q-177 32-159 32L-66 33L-40 35Q-30 37-30 42V63L-36 96L-133 97L-135 101V111L-130 114L-121 115L-24 116Z M-119 53H-97L-90 55V66L-93 75H-129V66L-123 54Z"/>
+      <path d="M81 0H107L138 1L134 26H75L76 19L80 3Z"/>
+      <path d="M445 34Q452 4 491 4H520Q554 4 554 29Q554 53 532 73L489 115H559V141H448L438 121L503 64Q525 44 525 33Q525 22 510 22H500Q481 22 476 42L465 51Z"/>
     </g>
     <text x="375" y="193" text-anchor="end" fill="#fff0b8" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="10" letter-spacing="1">GBA Gaming Solution</text>
-    <text x="375" y="213" text-anchor="end" fill="#fff2c5" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="9" letter-spacing=".7">www.gbaelink.com</text>
+    <text x="106" y="216" fill="#d7465c" font-family="Georgia, Times New Roman, serif" font-weight="700" font-size="16" letter-spacing=".4">1G</text>
+    <text x="375" y="213" text-anchor="end" fill="#fff2c5" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="9" letter-spacing=".7">www.elink2.cn</text>
     <path d="m227 233 13 12 13-12" fill="none" stroke="#a69aaf" stroke-opacity=".45" stroke-width="2" stroke-linejoin="round"/>
   </g>
 </svg>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="480" height="300" viewBox="0 0 480 300" role="img" aria-labelledby="title desc">
   <title id="title">elink first-generation GBA flash cartridge</title>
-  <desc id="desc">Black cartridge with a burgundy label, gold plus signs and the elink logo. Simplified illustration based on the original cartridge.</desc>
+  <desc id="desc">Black cartridge with a burgundy label, gold plus signs and the elink logo. Illustration with a connected wordmark traced and cleaned from the supplied SVG.</desc>
   <defs>
     <linearGradient id="shell" x2="0.25" y2="1"><stop stop-color="#36383d"/><stop offset=".45" stop-color="#1d1f23"/><stop offset="1" stop-color="#101215"/></linearGradient>
     <linearGradient id="label" x2=".85" y2="1"><stop stop-color="#973a34"/><stop offset="1" stop-color="#651e22"/></linearGradient>
@@ -29,9 +29,9 @@
       <text x="374" y="107" font-size="9" letter-spacing=".5">GameBoy Advance</text>
       <text x="374" y="121" font-size="13" letter-spacing=".4">Expansion Card</text>
     </g>
-    <g fill="url(#gold)" transform="translate(173 129) skewX(-12) scale(.87 .82)" aria-label="elink">
-      <path fill-rule="evenodd" d="M18 18H52V44H18V51H49V66H0V35Q0 18 18 18ZM18 29V34H35V29Z"/>
-      <path d="M61 0H81V66H61ZM91 0H111V12H91ZM91 18H111V66H91ZM121 18H154Q172 18 172 35V66H152V37Q152 33 147 33H141V66H121ZM182 0H202V36L217 18H241L220 41 239 66H215L202 47V66H182Z"/>
+    <g id="elink-wordmark" fill="url(#gold)" transform="translate(225 130) scale(.32 .37)" aria-label="elink">
+      <path fill-rule="evenodd" d="M0 0H60L54 30V36L131 37L116 118V124H130L147 38L279 39Q289 40 295 50V82H309L322 4L382 5L374 69L417 42H459V46L425 65L460 139V141H391L377 101H368L361 140H302L305 103V97H291L284 139H224L236 62L234 60H203L192 125Q191 132 186 137H143L141 136H51L67 52L50 51L32 135L-163 134L-190 133Q-198 130-198 124V109L-180 42Q-177 32-159 32L-66 33L-40 35Q-30 37-30 42V63L-36 96L-133 97L-135 101V111L-130 114L-121 115L-24 116Z M-119 53H-97L-90 55V66L-93 75H-129V66L-123 54Z"/>
+      <path d="M81 0H107L138 1L134 26H75L76 19L80 3Z"/>
     </g>
     <text x="375" y="193" text-anchor="end" fill="#f6df95" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="10" letter-spacing="1">GBA Gaming Solution</text>
     <text x="375" y="213" text-anchor="end" fill="#fff2c5" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="9" letter-spacing=".7">www.gbaelink.com</text>
