@@ -1,5 +1,5 @@
 // Host-side safeguards. These do not prove the firmware's physical erase map.
-export const buildId = "2026-12-05-sram-2";
+export const buildId = "2026-12-05-sram-3";
 const block = 0x20000;
 const ceiling = 0x08000000;
 export function validateFrame(op, address, length) {

@@ -869,6 +869,9 @@ input[type="file"]::file-selector-button {
 .rom-save-options .diagnostic-actions {
   margin-top: 14px;
 }
+.rom-save-options + .replacement-result {
+  margin-top: 16px;
+}
 .rom-save-choice {
   border: 2px solid transparent;
 }
