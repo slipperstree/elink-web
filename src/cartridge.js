@@ -1,5 +1,6 @@
-import { validateFrame, validateWrite, journal, persistBackup, buildId } from "./safety.js";
+import { validateFrame, validateWrite, journal, persistBackup, persistSaveBackup, buildId } from "./safety.js";
 import { encodeMenuTitle, renderMenuTitle } from "./menu-title.js";
+import { saveLength, loadSaveFile } from "./save-file.js";
 // Ported from elink2/mac-tool/webusb-demo.html. USB framing and ROM/menu encoding
 // follow the existing prototype. The UI only consumes snapshots and write plans.
 // Original elink and elink2 carts share this protocol; the cart announces a card
@@ -520,7 +521,7 @@ async function session(device, task) {
       return await task(() => (status = watchWriteStatus(device)));
     } catch (error) {
       // Close does not prove cancellation of a partially accepted USB command.
-      if (!["changed", "identity", "model", "layout", "directorySize", "backupStorage", "descriptor", "configuration"].includes(error.message) || context.phase !== "ready") {
+      if (!["changed", "identity", "model", "layout", "directorySize", "backupStorage", "descriptor", "configuration", "saveChanged", "saveState"].includes(error.message) || context.phase !== "ready") {
         blockedDevices.add(device);
         baselines.delete(device);
         try { quarantine(); } catch { /* In-memory block remains. */ }
@@ -692,6 +693,136 @@ async function verify(device, status, address, bytes, progress) {
   );
   if ((await sha256(actual)) !== (await sha256(bytes)))
     throw new Error("changed");
+}
+
+function saveSelection(plan) {
+  const profile = checkedProfile(plan?.profile);
+  if (!(plan.menu instanceof Uint8Array) || plan.menu.length !== menuLength) throw new Error("directorySize");
+  const menu = plan.menu.slice();
+  getRomSpace(menu, profile);
+  const slot = plan.slot;
+  const entries = parseDirectory(menu);
+  const entry = entries.find(row => row.slot === slot);
+  if (!Number.isInteger(slot) || !entry) throw new Error("missingGame");
+  const address = saveBase(profile) - slot * saveLength;
+  const blockAddress = Math.floor(address / menuLength) * menuLength;
+  validateWrite(profile, romEnd(profile), "save", blockAddress, menuLength);
+  // The whole erase block must lie beyond all ROMs, including its other half.
+  if (entry.saveAddress !== address || entries.some(row => row.address + row.length > blockAddress)) throw new Error("layout");
+  return { profile, menu, slot, entry, address, blockAddress };
+}
+
+async function saveBaseline(device, selection) {
+  const baseline = baselines.get(device);
+  if (!baseline || baseline.profile.inferred || baseline.profile.model !== selection.profile.model) throw new Error("baselineRequired");
+  if (!isGbaHeader(baseline.boot)) throw new Error("identity");
+  if (await sha256(selection.menu) !== await sha256(baseline.menu)) throw new Error("changed");
+  return baseline;
+}
+
+async function checkSaveSession(device, status, selection, baseline, progress) {
+  progress("checking");
+  await verify(device, status, menuAddress, selection.menu);
+  const boot = await readRange(device, status, 0, menuLength);
+  if (!isGbaHeader(boot)) throw new Error("identity");
+  if (await sha256(boot) !== await sha256(baseline.boot)) throw new Error("changed");
+  await verify(device, status, 0, boot);
+}
+
+// Factory 0x412b84: last byte before the first FF in the menu's save journal.
+function activeSaveSlot(menu) {
+  for (let index = 0x16000; index < menuLength; index++) {
+    if (menu[index] === 0xff) return index === 0x16000 ? 0 : menu[index - 1];
+  }
+  return menu[menuLength - 1];
+}
+
+export async function readGameSave(device, plan, progress = () => {}) {
+  const selection = saveSelection(plan);
+  const baseline = await saveBaseline(device, selection);
+  return session(device, async startStatus => {
+    const status = startStatus();
+    await checkSaveSession(device, status, selection, baseline, progress);
+    progress("readingSave", 0, saveLength);
+    const data = await readRange(device, status, selection.address, saveLength, (done, total) => progress("readingSave", done, total));
+    await verify(device, status, selection.address, data);
+    status.check();
+    return { data, hash: await sha256(data), title: selection.entry.title, slot: selection.slot };
+  });
+}
+
+export async function importGameSave(device, plan, progress = () => {}) {
+  // Copy all caller-controlled state before asynchronous file reading.
+  const selection = saveSelection(plan);
+  const file = plan.file;
+  const activeSlot = activeSaveSlot(selection.menu);
+  if (activeSlot < 0 || activeSlot >= slotCount) throw new Error("saveState");
+  const { payload } = await loadSaveFile(file);
+  const baseline = await saveBaseline(device, selection);
+  let writing = false;
+  try {
+    return await session(device, async startStatus => {
+      const status = startStatus();
+      await checkSaveSession(device, status, selection, baseline, progress);
+      progress("readingSave");
+      const original = await readRange(device, status, selection.blockAddress, menuLength);
+      await verify(device, status, selection.blockAddress, original);
+      const offset = selection.address - selection.blockAddress;
+      const previous = original.slice(offset, offset + saveLength);
+      const originalHash = await sha256(previous);
+      const backup = {
+        id: crypto.randomUUID(),
+        date: new Date().toISOString(), buildId, model: selection.profile.model,
+        slot: selection.slot, title: selection.entry.title, data: previous,
+        address: selection.address, blockAddress: selection.blockAddress, block: original.slice(),
+        hash: originalHash, menuHash: await sha256(selection.menu), bootHash: await sha256(baseline.boot),
+      };
+      await withTimeout(persistSaveBackup(backup), 4000);
+      journal("saveBackup", { id: backup.id, model: backup.model, slot: backup.slot, address: backup.address, hash: originalHash });
+      const candidate = original.slice();
+      candidate.set(payload, offset);
+      journal("saveWriteIntent", { model: backup.model, slot: backup.slot, address: selection.blockAddress, length: menuLength, originalHash: await sha256(original), payloadHash: await sha256(candidate) });
+      writing = true;
+      await writeRange(device, status, selection.blockAddress, candidate,
+        (done, total) => progress("writingSave", done, total), selection.profile, "save");
+      progress("verifyingSave");
+      // Includes the adjacent save: verification cannot be disabled.
+      await verify(device, status, selection.blockAddress, candidate);
+      await verify(device, status, menuAddress, selection.menu);
+      await verify(device, status, 0, baseline.boot);
+      if (activeSlot === selection.slot) {
+        // Factory 0x4142eb: op6 has a BYTE address, not op1/op2's word address.
+        // Only this validated selected slot can reach the cache reload command.
+        const frame = new DataView(new ArrayBuffer(16));
+        frame.setUint16(0, 6, true);
+        frame.setUint32(4, selection.address, true);
+        journal("command", { session: contexts.get(device).id, op: 6, address: selection.address, length: 0 });
+        contexts.get(device).phase = "refreshingSave";
+        await sendBulk(device, frame);
+        await pause(500);
+        status.check();
+        contexts.get(device).phase = "ready";
+        await verify(device, status, selection.blockAddress, candidate);
+        await verify(device, status, menuAddress, selection.menu);
+        await verify(device, status, 0, baseline.boot);
+      }
+      await pause(500);
+      status.check();
+      baselines.delete(device);
+      contexts.get(device).phase = "rebooting";
+      journal("command", { session: contexts.get(device).id, op: 7, address: 0, length: 0 });
+      await sendBulk(device, operationFrame(7, 0, 0));
+      return { backupId: backup.id };
+    });
+  } catch (error) {
+    if (writing) {
+      blockedDevices.add(device);
+      baselines.delete(device);
+      try { quarantine(); } catch { /* In-memory block remains. */ }
+    }
+    error.writingStarted = writing;
+    throw error;
+  }
 }
 
 export async function applyPlan(

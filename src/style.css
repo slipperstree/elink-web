@@ -702,7 +702,11 @@ td:first-child {
 }
 .game-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+}
+.success-text {
+  color: #4f7355;
 }
 .danger-text {
   color: #a0524b;

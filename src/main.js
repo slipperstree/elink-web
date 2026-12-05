@@ -1,4 +1,5 @@
-import { diagnosticLog, journal, buildId, latestBackup } from "./safety.js";
+import { diagnosticLog, journal, buildId, latestBackup, latestSaveBackup, listSaveBackups } from "./safety.js";
+import { loadSaveFile, saveFilename } from "./save-file.js";
 import {
   defaultMenuTitle,
   encodeMenuTitle,
@@ -10,6 +11,8 @@ import {
   selectDevice,
   resetConnectionAfterPowerCycle,
   readCartridge,
+  readGameSave,
+  importGameSave,
   parseDirectory,
   allocateRom,
   createTruncatePlan,
@@ -50,6 +53,8 @@ const state = {
   progress: null,
   selected: null,
   modal: false,
+  saveOperation: null,
+  saveHistory: null,
   replaceSlot: undefined,
   plan: null,
   preview: null,
@@ -101,6 +106,8 @@ function saveFile(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 function clearCart() {
+  state.saveOperation = null;
+  state.saveHistory = null;
   state.snapshot = null;
   state.boot = null;
   state.backupId = null;
@@ -140,6 +147,8 @@ function render() {
         ${state.snapshot ? `<button id="menu-backup" class="secondary">${label("menuBackup")}</button>` : ""}
         ${state.boot ? `<button class="secondary" id="boot-backup">${label("bootBackup")}</button>` : ""}
         <button class="secondary" id="saved-backup">${label("savedBackup")}</button>
+        <button class="secondary" id="saved-game-backup">${label("savedGameBackup")}</button>
+        <button class="secondary" id="save-history">${label("saveHistory")}</button>
         <button class="secondary" id="logs">${label("logs")}</button></div><p class="muted small">${label("local")}</p></details>
     </main><footer>${label("source")} <span class="small">${buildId}</span> <span class="footer-credit">· ${label("maintainedBy")} <a href="https://github.com/slipperstree/elink-web" target="_blank" rel="noopener noreferrer">MangoLoveCarrot</a> · ${label("originalBy")} <a href="https://github.com/knktc/elink2-web" target="_blank" rel="noopener noreferrer">knktc</a></span></footer><dialog id="operation-dialog" aria-labelledby="dialog-title"></dialog>`;
   document.querySelector("#language").onchange = (event) => {
@@ -190,6 +199,9 @@ function render() {
         });
     };
   });
+  document.querySelectorAll("[data-save]").forEach(button => {
+    button.onclick = () => openSaveOperation(Number(button.dataset.save));
+  });
   document.querySelector("#saved-backup").onclick = async () => {
     try {
       const backup = await latestBackup();
@@ -220,6 +232,13 @@ function render() {
       }),
       "elink-log.json",
     );
+  document.querySelector("#saved-game-backup").onclick = async () => {
+    try {
+      const backup = await latestSaveBackup();
+      saveFile(new Blob([backup.data]), saveFilename(backup.title, backup.slot, true));
+    } catch (error) { state.error = error; render(); }
+  };
+  document.querySelector("#save-history").onclick = openSaveHistory;
   document
     .querySelector("#menu-backup")
     ?.addEventListener("click", () =>
@@ -311,7 +330,7 @@ function dashboard() {
     <div class="section-heading list-heading"><div><h2>${label("games")}</h2><p class="muted small">${escape(t("gameCount", { count: entries.length }))}</p></div>
       <button class="primary" id="add" ${reason || state.busy || map?.space.slot === 32 || !map?.space.available ? "disabled" : ""}>＋ ${label("add")}</button></div>
     <div class="table-wrap"><table><thead><tr><th>${label("slot")}</th><th>${label("game")}</th><th>${label("size")}</th><th>${label("actions")}</th></tr></thead><tbody>
-      ${entries.map((entry) => `<tr data-row="${entry.slot}" class="${state.selected === entry.slot ? "selected" : ""}" style="--game-color:${color(entry.slot)}"><td><span class="game-dot" style="background:${color(entry.slot)}"></span>${String(entry.slot + 1).padStart(2, "0")}</td><td><button class="game-name" data-slot="${entry.slot}" aria-pressed="${state.selected === entry.slot}">${escape(entry.title || t("untitled"))}</button></td><td>${size(entry.length)}</td><td><div class="game-actions"><button class="secondary compact" data-replace="${entry.slot}" ${reason || state.busy ? "disabled" : ""}>${label("replace")}</button><button class="secondary compact danger-text" data-truncate="${entry.slot}" ${reason || state.busy ? "disabled" : ""}>${label("deleteToEnd")}</button></div></td></tr>`).join("")}
+      ${entries.map((entry) => `<tr data-row="${entry.slot}" class="${state.selected === entry.slot ? "selected" : ""}" style="--game-color:${color(entry.slot)}"><td><span class="game-dot" style="background:${color(entry.slot)}"></span>${String(entry.slot + 1).padStart(2, "0")}</td><td><button class="game-name" data-slot="${entry.slot}" aria-pressed="${state.selected === entry.slot}">${escape(entry.title || t("untitled"))}</button></td><td>${size(entry.length)}</td><td><div class="game-actions"><button class="secondary compact" data-save="${entry.slot}" ${reason || state.busy ? "disabled" : ""}>${label("manageSave")}</button><button class="secondary compact" data-replace="${entry.slot}" ${reason || state.busy ? "disabled" : ""}>${label("replace")}</button><button class="secondary compact danger-text" data-truncate="${entry.slot}" ${reason || state.busy ? "disabled" : ""}>${label("deleteToEnd")}</button></div></td></tr>`).join("")}
     </tbody></table>${entries.length ? "" : `<p class="empty">${label("empty")}</p>`}</div></section>`;
 }
 
@@ -323,11 +342,13 @@ function resultBanner() {
   const titles = {
     rom: { success: "writeFinishTitle", verified: "finishTitle" },
     truncate: { success: "deleteFinishTitle", verified: "deleteVerifiedTitle" },
+    save: { success: "saveFinishTitle", verified: "saveFinishTitle" },
   }[state.resultKind];
   const titleKey = failed ? "recoveryTitle" : titles[state.result];
   const bodyKey = {
     rom: "finishBody",
     truncate: "deleteFinishBody",
+    save: "saveFinishBody",
   }[state.resultKind];
   return `<section class="notice ${failed ? "error" : "success"}" role="status"><h2>${label(titleKey)}</h2><p>${label(failed ? "recoveryBody" : bodyKey)}</p><button class="secondary" id="retry">${label("retry")}</button></section>`;
 }
@@ -386,19 +407,204 @@ function openOperation(slot, opener, truncate = false) {
 function closeOperation() {
   if (state.busy) return;
   state.modal = false;
+  state.saveOperation = null;
+  state.saveHistory = null;
   state.plan = null;
   state.preview = null;
   state.error = null;
   state.revision++;
   render();
   const element =
-    modalOpener === "add"
+    modalOpener === "history"
+      ? document.querySelector("#save-history")
+      : modalOpener.startsWith("save-")
+      ? document.querySelector(`[data-save="${state.replaceSlot}"]`)
+      : modalOpener === "add"
       ? document.querySelector("#add")
       : document.querySelector(
           `[data-${modalOpener.startsWith("truncate-") ? "truncate" : "replace"}="${state.replaceSlot}"]`,
         );
   element?.focus();
 }
+function openSaveOperation(slot) {
+  if (state.busy || readOnlyReason()) return;
+  const entry = parseDirectory(state.snapshot).find(row => row.slot === slot);
+  if (!entry) return;
+  modalOpener = `save-${slot}`;
+  state.replaceSlot = slot;
+  state.modal = true;
+  state.error = null;
+  state.saveHistory = null;
+  state.saveOperation = { slot, title: entry.title, original: null, file: null, info: null, confirmed: false };
+  render();
+}
+
+function saveImportReason(op) {
+  if (!op.file) return "saveNeedsFile";
+  if (!op.confirmed) return "saveNeedsConfirmation";
+  return "";
+}
+
+function updateSaveImportState(op) {
+  const reason = saveImportReason(op);
+  const button = document.querySelector("#import-save");
+  const hint = document.querySelector("#save-import-hint");
+  if (button) button.disabled = Boolean(reason);
+  if (hint) hint.textContent = reason ? t(reason) : "";
+}
+
+function renderSaveDialog() {
+  const op = state.saveOperation;
+  const dialog = document.querySelector("#operation-dialog");
+  dialog.innerHTML = `<div class="dialog-heading"><h2 id="dialog-title">${escape(t("saveTitle", { title: op.title || t("untitled") }))}</h2><button class="icon-button" id="close-save" aria-label="${label("close")}" ${state.busy ? "disabled" : ""}>×</button></div>
+    ${state.busy ? `<div class="operation-progress" role="status"><span class="spinner"></span><h3>${label(state.phase)}</h3>${state.progress ? `<progress max="${state.progress.total}" value="${state.progress.done}"></progress>` : ""}<p>${label("busyNote")}</p></div>` : `
+    <p class="notice">${label("savePreparation")}</p><p class="muted small">${label("saveFormat")}</p>
+    <p class="notice">${label("saveBackupHelp")}</p><button class="secondary" id="open-save-history">${label("saveHistory")}</button>
+    <section class="preview"><h3>${label("exportSave")}</h3><button class="secondary" id="export-save">${label("exportSave")}</button>${op.original ? `<p class="success-text" role="status">${label("saveExportReady")}</p>` : ""}</section>
+    <section class="preview"><h3>${label("importSave")}</h3><label for="save-file">${label("saveFile")}</label><input id="save-file" type="file" accept=".sav">${op.info ? `<p class="mono small">${escape(op.info.name)} · ${op.info.sourceLength.toLocaleString()} bytes</p>${op.info.sourceLength < 65536 ? `<p class="muted small">${label("savePadding")}</p>` : ""}` : ""}
+    <label class="verify-option"><input type="checkbox" id="save-confirm" ${op.confirmed ? "checked" : ""}>${label("saveConfirm")}</label></section>
+    ${state.error ? `<div class="notice error" role="alert">${escape(errorText(state.error))}</div>` : ""}
+    <p class="muted small" id="save-import-hint" role="status"></p>
+    <div class="dialog-actions"><button class="secondary" id="cancel-save">${label("cancel")}</button><button class="primary danger-button" id="import-save" aria-describedby="save-import-hint" ${saveImportReason(op) ? "disabled" : ""}>${label("importSave")}</button></div>`}`;
+  updateSaveImportState(op);
+  dialog.showModal();
+  dialog.oncancel = event => { event.preventDefault(); closeOperation(); };
+  document.querySelector("#close-save").onclick = closeOperation;
+  document.querySelector("#open-save-history")?.addEventListener("click", openSaveHistory);
+  document.querySelector("#cancel-save")?.addEventListener("click", closeOperation);
+  document.querySelector("#save-confirm")?.addEventListener("change", event => {
+    op.confirmed = event.target.checked;
+    updateSaveImportState(op);
+  });
+  document.querySelector("#save-file")?.addEventListener("change", async event => {
+    const revision = ++state.revision;
+    const file = event.target.files[0];
+    op.file = null;
+    op.info = null;
+    op.confirmed = false;
+    state.error = null;
+    updateSaveImportState(op);
+    try {
+      const info = await loadSaveFile(file);
+      if (state.saveOperation !== op || revision !== state.revision) return;
+      op.file = file;
+      op.info = { name: info.name, sourceLength: info.sourceLength };
+    } catch (error) {
+      if (state.saveOperation !== op || revision !== state.revision) return;
+      state.error = error;
+    }
+    renderSaveDialog();
+  });
+  document.querySelector("#export-save")?.addEventListener("click", async () => {
+    if (state.busy) return;
+    if (op.original) {
+      saveFile(new Blob([op.original.data]), saveFilename(op.title, op.slot));
+      return;
+    }
+    state.busy = true;
+    state.error = null;
+    progress("readingSave");
+    try {
+      op.original = await readGameSave(state.device, { profile: state.profile, menu: state.snapshot, slot: op.slot }, progress);
+      saveFile(new Blob([op.original.data]), saveFilename(op.title, op.slot));
+      log("saveExport", { slot: op.slot, hash: op.original.hash });
+    } catch (error) { state.error = error; log("error", error.message); }
+    finally { state.busy = false; render(); }
+  });
+  document.querySelector("#import-save")?.addEventListener("click", () => runSaveImport(op));
+}
+
+async function runSaveImport(op) {
+  if (state.busy || state.saveOperation !== op || !op.file || !op.confirmed || readOnlyReason()) return;
+  const device = state.device;
+  const plan = { profile: state.profile, menu: state.snapshot, slot: op.slot, file: op.file };
+  state.busy = true;
+  state.error = null;
+  state.resultKind = "save";
+  progress("checking");
+  try {
+    await importGameSave(device, plan, progress);
+    state.result = "verified";
+    log("saveImported", { slot: op.slot });
+  } catch (error) {
+    state.error = error;
+    if (error.writingStarted) state.result = "recovery";
+    log("error", error.message);
+  } finally {
+    state.busy = false;
+    state.modal = false;
+    clearCart();
+    render();
+  }
+}
+
+async function openSaveHistory() {
+  if (state.busy) return;
+  const history = { loading: true, rows: [], error: null };
+  state.saveHistory = history;
+  state.saveOperation = null;
+  state.modal = true;
+  state.error = null;
+  state.revision++;
+  modalOpener = "history";
+  render();
+  try { history.rows = await listSaveBackups(); }
+  catch (error) { history.error = error; }
+  finally {
+    history.loading = false;
+    if (state.saveHistory === history) render();
+  }
+}
+
+function historyTarget(backup) {
+  if (readOnlyReason() || backup.model !== state.profile.model) return null;
+  if (backup.data?.byteLength !== 65536) return null;
+  return parseDirectory(state.snapshot).find(row => row.slot === backup.slot && row.title === backup.title) || null;
+}
+
+async function restoreSaveBackup(backup) {
+  if (state.busy || !historyTarget(backup)) return;
+  const history = state.saveHistory;
+  const file = new File([backup.data], saveFilename(backup.title, backup.slot));
+  try {
+    const { payload } = await loadSaveFile(file);
+    if (backup.hash && await sha256(payload) !== backup.hash) throw new Error("changed");
+    if (state.saveHistory !== history || state.busy || !historyTarget(backup)) return;
+    openSaveOperation(backup.slot);
+    state.saveOperation.file = file;
+    state.saveOperation.info = { name: file.name, sourceLength: file.size };
+    render(); // User must review the target game and confirm before any write.
+  } catch (error) {
+    if (state.saveHistory === history) { history.error = error; render(); }
+  }
+}
+
+function renderSaveHistory() {
+  const history = state.saveHistory;
+  const dialog = document.querySelector("#operation-dialog");
+  dialog.innerHTML = `<div class="dialog-heading"><h2 id="dialog-title">${label("saveHistory")}</h2><button class="icon-button" id="close-history" aria-label="${label("close")}">×</button></div>
+    <p class="muted small">${label("saveHistoryHelp")}</p>
+    ${history.loading ? `<p role="status">${label("saveHistoryLoading")}</p>` : history.rows.length ? `<div class="save-history-list">${history.rows.map((backup, index) => `<section class="preview">
+      <h3>${escape(backup.title || t("untitled"))}</h3><p class="small">${escape(new Date(backup.date).toLocaleString(getLocale()))} · ${label("saveHistoryModel")} ${escape(backup.model)} · ${label("saveHistorySlot")} ${escape(backup.slot + 1)} · 64 KiB</p>
+      <div class="diagnostic-actions"><button class="secondary" data-save-download="${index}" ${backup.data?.byteLength !== 65536 ? "disabled" : ""}>${label("saveHistoryDownload")}</button><button class="secondary" data-save-restore="${index}" ${historyTarget(backup) ? "" : "disabled"}>${label("saveHistoryRestore")}</button></div>
+      ${historyTarget(backup) ? "" : `<p class="muted small">${label("saveHistoryConnect")}</p>`}</section>`).join("")}</div>` : `<p role="status">${label("saveHistoryEmpty")}</p>`}
+    ${history.error ? `<div class="notice error" role="alert">${escape(errorText(history.error))}</div>` : ""}
+    <div class="dialog-actions"><button class="secondary" id="cancel-history">${label("close")}</button></div>`;
+  dialog.showModal();
+  dialog.oncancel = event => { event.preventDefault(); closeOperation(); };
+  document.querySelector("#close-history").onclick = closeOperation;
+  document.querySelector("#cancel-history").onclick = closeOperation;
+  document.querySelectorAll("[data-save-download]").forEach(button => {
+    button.onclick = () => {
+      const backup = history.rows[Number(button.dataset.saveDownload)];
+      saveFile(new Blob([backup.data]), saveFilename(backup.title, backup.slot, true));
+    };
+  });
+  document.querySelectorAll("[data-save-restore]").forEach(button => {
+    button.onclick = () => restoreSaveBackup(history.rows[Number(button.dataset.saveRestore)]);
+  });
+}
+
 function operationDetails(entry) {
   const preview = state.preview;
   if (!entry && !preview) return "";
@@ -439,6 +645,8 @@ function truncateDetails(plan) {
 }
 
 function renderDialog() {
+  if (state.saveHistory) return renderSaveHistory();
+  if (state.saveOperation) return renderSaveDialog();
   const dialog = document.querySelector("#operation-dialog");
   const entry = parseDirectory(state.snapshot).find(
     (item) => item.slot === state.replaceSlot,

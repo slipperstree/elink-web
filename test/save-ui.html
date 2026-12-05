@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ELink simulated save UI test</title></head><body><div id="app"></div><script type="module">
+import { UsbCart, directory } from './usb-device.js';
+const boot = new Uint8Array(0x20000).fill(0x53);
+boot.set(new Uint8Array(await (await fetch('./fixtures/boot-prefix.bin')).arrayBuffer()));
+const menu = directory([{ address: 0x40000, length: 0x20000, title: 'TEST GAME 1' }, { address: 0x60000, length: 0x20000, title: 'TEST GAME 2' }], 0x03ff0000);
+menu.fill(0xff, 0x16000);
+menu[0x16000] = 0;
+const cart = new UsbCart(menu, boot, 3);
+cart.set(0x03ff0000, new Uint8Array(65536).fill(0xa0));
+cart.set(0x03fe0000, new Uint8Array(65536).fill(0xa1));
+Object.defineProperty(navigator, 'usb', { configurable: true, value: { addEventListener() {}, async requestDevice() { return cart; } } });
+await import('../src/main.js');
+const flag = document.createElement('p');
+flag.textContent = 'SIMULATED USB — no real hardware';
+flag.style.cssText = 'position:fixed;bottom:0;left:0;margin:0;padding:4px 12px;background:#fff1b8;color:#453513;z-index:100';
+document.body.append(flag);
+const sample = document.createElement('button');
+sample.textContent = 'Use simulated 8 KiB save';
+sample.style.cssText = 'position:fixed;bottom:0;right:0;z-index:100';
+sample.onclick = () => {
+  const input = document.querySelector('#save-file');
+  if (!input) return;
+  const transfer = new DataTransfer();
+  transfer.items.add(new File([new Uint8Array(8192).fill(0x2a)], 'simulated.sav'));
+  input.files = transfer.files;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+};
+// Put the fixture control inside the modal so it remains clickable while open.
+new MutationObserver(() => {
+  const dialog = document.querySelector('#operation-dialog');
+  if (dialog?.open && !dialog.contains(sample)) dialog.append(sample);
+}).observe(document.querySelector('#app'), { childList: true, subtree: true });
+</script></body></html>

@@ -1,5 +1,5 @@
 // Host-side safeguards. These do not prove the firmware's physical erase map.
-export const buildId = "2026-12-05-independent-1";
+export const buildId = "2026-12-05-saves-3";
 const block = 0x20000;
 const ceiling = 0x08000000;
 export function validateFrame(op, address, length) {
@@ -22,7 +22,52 @@ export function validateWrite(profile, end, purpose, address, length) {
   } else if (purpose === "rom") {
     if (address < 2 * block || address + length > end ||
         address + length > profile.window) throw new Error("range");
+  } else if (purpose === "save") {
+    if (length !== block || address < profile.window - 32 * 0x10000 ||
+        address + length > profile.window) throw new Error("range");
   } else throw new Error("range");
+}
+
+export async function persistSaveBackup(backup) {
+  if (typeof window === "undefined") return;
+  if (!globalThis.indexedDB) throw new Error("backupStorage");
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("elink-game-saves-v1", 1);
+    request.onupgradeneeded = () => request.result.createObjectStore("backups", { keyPath: "id" });
+    request.onerror = () => reject(new Error("backupStorage"));
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction("backups", "readwrite");
+      tx.objectStore("backups").put(backup);
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = tx.onabort = () => { db.close(); reject(new Error("backupStorage")); };
+    };
+  });
+}
+
+export async function listSaveBackups() {
+  if (!globalThis.indexedDB) throw new Error("saveBackupMissing");
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("elink-game-saves-v1", 1);
+    request.onupgradeneeded = () => request.result.createObjectStore("backups", { keyPath: "id" });
+    request.onerror = () => reject(new Error("backupStorage"));
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction("backups", "readonly");
+      const rows = tx.objectStore("backups").getAll();
+      tx.oncomplete = () => {
+        db.close();
+        resolve(rows.result.sort((a, b) => b.date.localeCompare(a.date)));
+      };
+      tx.onerror = tx.onabort = () => { db.close(); reject(new Error("backupStorage")); };
+    };
+  });
+}
+
+export async function latestSaveBackup() {
+  const backup = (await listSaveBackups())[0];
+  if (!backup) throw new Error("saveBackupMissing");
+  return backup;
 }
 
 const journalKey = "elink-safety-journal-v1"; // Shared by both pages on the same origin.

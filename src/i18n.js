@@ -1,5 +1,6 @@
 import ja from "./locales/ja.js";
 import zhHant from "./locales/zh-Hant.js";
+import { saveMessages } from "./locales/saves.js";
 
 const messages = {
   en: {
@@ -358,6 +359,10 @@ const messages = {
 };
 messages.ja = ja;
 messages["zh-Hant"] = zhHant;
+for (const [language, extra] of Object.entries(saveMessages)) {
+  const errors = { ...messages[language].errors, ...extra.errors };
+  Object.assign(messages[language], extra, { errors });
+}
 
 export function detectLocale(language = "en") {
   const tag = String(language).toLowerCase().replaceAll("_", "-");

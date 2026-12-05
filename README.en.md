@@ -92,8 +92,15 @@ This tool requires WebUSB. Desktop Chrome and Microsoft Edge support the API, bu
 
 ### Planned features
 
-- Save import and export
 - Cheat support
+
+### Save import and export
+
+Save in-game, return to the cartridge menu and wait for `SMS saving` to finish before connecting. Open the save manager beside a game, select that game's raw save and confirm the overwrite. The current save is automatically backed up in this browser before writing; manual export is optional. Read the cartridge again after completion.
+
+Exports are 64 KiB. Imports accept 512 bytes, 8 KiB, 32 KiB or 64 KiB, padding smaller files with FF. There is no 128 KiB support, emulator save-state support or format conversion. The automatic backup includes the complete paired erase block; backup failure blocks writing. Open **Save backup history** from save management or diagnostics to view dated versions, download a `.sav` or prepare a restore. Direct restore requires matching model, game slot and game title, followed by overwrite confirmation. Restoring also backs up the current save first. Clearing site data deletes local history. Complete block, menu and boot readback are mandatory.
+
+The user reported successful export, emulator loading and the updated import workflow on one gen-1 cartridge. Other models and gen-2 still need physical acceptance. See [save implementation notes](docs/SAVES.md) for protocol evidence and limitations.
 
 ### Development
 
