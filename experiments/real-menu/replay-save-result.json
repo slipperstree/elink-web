@@ -1,0 +1,46 @@
+{
+  "ewramRoundTrip": true,
+  "bothSramWindowsRoundTrip": true,
+  "codeOutsideStatePreserved": true,
+  "stateHash": "45bdc5c67f284adcae2ffb26953e036996356c765d14a0c3e462c098532fe78e",
+  "intents": [
+    {
+      "operation": "erase",
+      "gameOffset": 655360,
+      "length": 131072
+    },
+    {
+      "operation": "program",
+      "gameOffset": 655360,
+      "length": 131072
+    },
+    {
+      "operation": "erase",
+      "gameOffset": 786432,
+      "length": 131072
+    },
+    {
+      "operation": "program",
+      "gameOffset": 786432,
+      "length": 131072
+    },
+    {
+      "operation": "erase",
+      "gameOffset": 917504,
+      "length": 131072
+    },
+    {
+      "operation": "program",
+      "gameOffset": 917504,
+      "length": 131072
+    }
+  ],
+  "nativeFlashHelpersExecuted": false,
+  "hardwareReady": false,
+  "limitations": [
+    "Flash helper 为受限 RAM 替身，不验证真实擦除几何和地址映射",
+    "SRAM 高地址按当前 64 KiB 窗口镜像建模",
+    "未执行最后的 CPU/图像状态恢复",
+    "只测试自制 ROM 的 model 3 资源"
+  ]
+}
