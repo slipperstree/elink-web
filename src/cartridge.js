@@ -226,13 +226,18 @@ export function createTruncatePlan(menu, slot, profile) {
   ) {
     throw new Error("missingGame");
   }
+  const active = committedSaveSlot(menu);
+  validateCachedSavePointer(menu, profile);
+  // 事故快照提示原厂可能按旧活动记录回写 SRAM；完整回写时序尚未证实。
+  // 在完整核对缓存交接之前，拒绝删除活动槽及包含它的后缀。
+  if (active !== null && active >= slot) throw new Error("activeSaveDeletion");
   const candidate = menu.slice();
-  // Clearing the whole row keeps it empty for either status convention.
-  candidate.fill(
-    0,
-    directoryOffset + slot * rowSize,
-    directoryOffset + slotCount * rowSize,
-  );
+  const candidateView = new DataView(candidate.buffer);
+  // 只使目录记录失效。必须保留 ROM／存档地址等元数据，不能清成 0：
+  // 否则尚未结束的原厂缓存回写可能落到引导区地址 0。
+  for (let removed = slot; removed < slotCount; removed++) {
+    candidateView.setUint16(directoryOffset + removed * rowSize, 0, true);
+  }
   const after = getRomSpace(candidate, profile);
   return {
     kind: "truncate",
@@ -443,6 +448,7 @@ export async function prepareGamePlan(plan) {
   if (!(plan.menu instanceof Uint8Array) || plan.menu.length !== menuLength) throw new Error("directorySize");
   const menu = plan.menu.slice();
   getRomSpace(menu, profile);
+  validateCachedSavePointer(menu, profile);
   if (plan.kind === "truncate") {
     return { candidate: createTruncatePlan(menu, plan.slot, profile).candidate, menu, profile };
   }
@@ -700,6 +706,7 @@ function saveSelection(plan) {
   if (!(plan.menu instanceof Uint8Array) || plan.menu.length !== menuLength) throw new Error("directorySize");
   const menu = plan.menu.slice();
   getRomSpace(menu, profile);
+  validateCachedSavePointer(menu, profile);
   const slot = plan.slot;
   const entries = parseDirectory(menu);
   const entry = entries.find(row => row.slot === slot);
@@ -727,6 +734,23 @@ async function checkSaveSession(device, status, selection, baseline, progress) {
   if (!isGbaHeader(boot)) throw new Error("identity");
   if (await sha256(boot) !== await sha256(baseline.boot)) throw new Error("changed");
   await verify(device, status, 0, boot);
+}
+
+// 活动日志为追加记录；空日志与明确记录槽 0 不能混为一谈。
+function committedSaveSlot(menu) {
+  let slot = null;
+  for (let index = 0x16000; index < menuLength && menu[index] !== 0xff; index++) slot = menu[index];
+  if (slot !== null && slot >= slotCount) throw new Error("saveCacheState");
+  return slot;
+}
+
+function validateCachedSavePointer(menu, profile) {
+  const slot = committedSaveSlot(menu);
+  if (slot === null) return;
+  // 即使记录已被标记删除，原厂缓存仍可能引用它；检查原始行而非可见列表。
+  const view = new DataView(menu.buffer, menu.byteOffset, menu.byteLength);
+  const address = view.getUint32(directoryOffset + slot * rowSize + 0x18, true);
+  if (address !== saveBase(profile) - slot * 0x10000) throw new Error("saveCacheState");
 }
 
 // Factory 0x412b84: last byte before the first FF in the menu's save journal.

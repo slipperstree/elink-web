@@ -402,3 +402,24 @@ export function errorText(error) {
   if (error.name === "NetworkError") return t("disconnectedError");
   return messages[locale].errors[error.message] || t("unknownError");
 }
+
+// 存档缓存状态不是普通目录状态；悬空引用必须在任何 USB 写入前阻止。
+const cacheErrors = {
+  en: {
+    activeSaveDeletion: "This deletion includes the active save slot. Start a game you will keep on the console, then reconnect and read the cart before deleting.",
+    saveCacheState: "The active-save journal points to an invalid save address. Writing is blocked. Export diagnostics and stop using write operations.",
+  },
+  zh: {
+    activeSaveDeletion: "此次删除包含当前活动存档槽，已阻止。请先在实机启动一个要保留的游戏，再重新连接并读取卡带后删除。",
+    saveCacheState: "活动存档记录指向无效存档地址，已禁止写入。请导出诊断并停止所有写入操作。",
+  },
+  ja: {
+    activeSaveDeletion: "削除対象に現在のセーブ枠が含まれるため停止しました。実機で残すゲームを起動し、再接続して読み取り直してください。",
+    saveCacheState: "使用中のセーブ記録が無効なアドレスを参照しています。書き込みを禁止しました。診断データを保存してください。",
+  },
+  'zh-Hant': {
+    activeSaveDeletion: "此次刪除包含目前使用中的存檔槽，已阻止。請先在實機啟動要保留的遊戲，再重新連線並讀取卡匣後刪除。",
+    saveCacheState: "活動存檔記錄指向無效存檔位址，已禁止寫入。請匯出診斷並停止所有寫入操作。",
+  },
+};
+for (const [locale, errors] of Object.entries(cacheErrors)) Object.assign(messages[locale].errors, errors);

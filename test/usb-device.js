@@ -137,6 +137,8 @@ export function directory(
   saveBase = 0x07ff0000,
 ) {
   const menu = new Uint8Array(0x20000);
+  // 原厂活动存档日志以 FF 表示尚未写入；全零会被解释为反复记录槽 0。
+  menu.fill(0xff, 0x16000);
   const view = new DataView(menu.buffer);
   entries.forEach((entry, slot) => {
     const offset = 0x0e + slot * 0x198;

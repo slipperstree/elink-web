@@ -162,7 +162,7 @@ test("failure to persist the automatic save backup blocks every write", async ()
 
 test("an invalid current-save journal and ROM overlap cannot reach a save write", async () => {
   const cart = await ready(3, 32);
-  await assert.rejects(importGameSave(cart.device, await plan(cart)), /saveState/);
+  await assert.rejects(importGameSave(cart.device, await plan(cart)), /saveCacheState/);
   noWrite(cart.device);
   // Existing-menu parsing permits a ROM extent that reaches into save slots.
   // Save import must reject that layout instead of erasing those ROM bytes.

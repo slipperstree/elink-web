@@ -348,7 +348,7 @@ test("delete-to-end removes the selected suffix and reclaims its entire tail", (
     { address: 0x60000, length: 0x20000, title: "MIDDLE" },
     { address: 0xa0000, length: 0x20000, title: "LAST" },
   ]);
-  menu[0x16000] = 0xa5;
+  menu[0x16020] = 0xa5;
   for (const [slot, freed] of [
     [0, 0x80000],
     [1, 0x60000],
@@ -359,7 +359,9 @@ test("delete-to-end removes the selected suffix and reclaims its entire tail", (
     assert.equal(operation.freed, freed);
     assert.equal(parseDirectory(operation.candidate).length, slot);
     const expected = menu.slice();
-    expected.fill(0, 0x0e + slot * 0x198, 0x0e + 32 * 0x198);
+    for (let removed = slot; removed < 32; removed++) {
+      new DataView(expected.buffer).setUint16(0x0e + removed * 0x198, 0, true);
+    }
     assert.deepEqual(operation.candidate, expected);
   }
   assert.equal(parseDirectory(menu).length, 3);

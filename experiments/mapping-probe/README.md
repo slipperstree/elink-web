@@ -1,3 +1,5 @@
+> 2026-12-06：当前卡带已出现引导损坏，暂停运行本映射探针。先使用旧版 ELinkRecovery.nds 的 A 诊断采集纯读取快照；参见 docs/INCIDENT-2026-12-06.md。
+
 # ELink NDSL 映射检测 v0.1
 
 这是继续实现 Real 菜单前使用的本地实验工具，面向用户的 **Mits512M V3.39C、NDSL、Slot-1 R4/Pico**。当前不发布到线上，也没有由 agent 在实卡运行。
