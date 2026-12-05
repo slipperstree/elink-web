@@ -34,6 +34,7 @@ int rec_hw_identify(uint16_t *maker, uint16_t *device) {
  rec_hw_close(); REG_IME = irq;
  return *maker == maker2 && *device == device2;
 }
+#ifndef REC_DIAGNOSTIC_ONLY
 static int wait_ready(uint32_t address, uint16_t *status, unsigned remaining) {
  uint16_t value;
  do { value = rd(address); if (value & 0x0080u) break; } while (--remaining);
@@ -44,7 +45,12 @@ static int wait_ready(uint32_t address, uint16_t *status, unsigned remaining) {
 }
 int rec_hw_erase(uint32_t offset, uint16_t *status) {
  // 固定白名单：菜单 128 KiB 扇区及引导前四个 16 KiB 扇区。
+#ifdef REC_FACTORY_RESET
+ // 重置版另允许引导后四个小扇区，仍不允许任何游戏/存档区擦除命令。
+ if (!status || !(offset == 0x20000u || (offset < 0x20000u && !(offset & 0x3fffu)))) return 0;
+#else
  if (!status || !(offset == 0x20000u || offset == 0 || offset == 0x4000u || offset == 0x8000u || offset == 0xc000u)) return 0;
+#endif
  writable(); uint32_t address = 0x08000000u + offset, irq = REG_IME; REG_IME = 0;
  // 原厂及 FlashGBX 配置：解锁块 60/D0，然后擦除 20/D0。
  wr(address, 0x0050u); wr(address, 0x0060u); wr(address, 0x00d0u);
@@ -53,11 +59,16 @@ int rec_hw_erase(uint32_t offset, uint16_t *status) {
  int ok = wait_ready(address, status, 20000000u); slot2_guard(); return ok;
 }
 int rec_hw_page(uint32_t offset, const uint8_t *bytes, uint16_t *status) {
- // 不给调用者任意写入范围；后 64 KiB、游戏区域永远不能进入数据编程循环。
+ // 不给调用者任意写入范围；重置版仅扩展到完整引导，仍禁止游戏区编程。
+#ifdef REC_FACTORY_RESET
+ if (!bytes || !status || (offset & 255u) || offset >= REC_SIZE) return 0;
+#else
  if (!bytes || !status || (offset & 255u) || !((offset < 0x10000u) || (offset >= 0x20000u && offset <= 0x3ff00u))) return 0;
+#endif
  writable(); uint32_t address = 0x08000000u + offset, irq = REG_IME; REG_IME = 0;
  wr(address, 0x0041u);
  for (unsigned i = 0; i < REC_PAGE; i += 2) wr(address + i, bytes[i] | ((uint16_t)bytes[i + 1] << 8));
  REG_IME = irq;
  int ok = wait_ready(address, status, 2000000u); slot2_guard(); return ok;
 }
+#endif

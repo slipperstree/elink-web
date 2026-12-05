@@ -8,14 +8,18 @@ import sys
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--pydeps')
+parser.add_argument('--factory', action='store_true', help='验证完整引导重置版的扩展白名单')
+parser.add_argument('--diagnostic', action='store_true', help='仅验证没有擦写入口的映射检查版')
+parser.add_argument('--artifact-root', help='实际 ELF 与报告所在目录')
+parser.add_argument('--build-dir', default='build', help='相对 artifact-root 的 ELF 目录')
 args = parser.parse_args()
 if args.pydeps:
     sys.path.insert(0, args.pydeps)
 from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM, UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE
 from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_SP, UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_CPSR, UC_CPU_ARM_946
 
-root = pathlib.Path(__file__).resolve().parent
-elf = (root / 'build/arm9.elf').read_bytes()
+root = pathlib.Path(args.artifact_root).resolve() if args.artifact_root else pathlib.Path(__file__).resolve().parent
+elf = (root / args.build_dir / 'arm9.elf').read_bytes()
 u = Uc(UC_ARCH_ARM, UC_MODE_ARM)
 u.ctl_set_cpu_model(UC_CPU_ARM_946)
 u.mem_map(0x02000000, 0x1000000)
@@ -34,7 +38,7 @@ for index in range(phcount):
 u.mem_map(0x04000000, 4096)
 u.mem_map(0x08000000, 0x2000000)
 symbols = {}
-for line in (root / 'build/arm9.symbols').read_text().splitlines():
+for line in (root / args.build_dir / 'arm9.symbols').read_text().splitlines():
     parts = line.split()
     if len(parts) == 3:
         symbols[parts[2]] = int(parts[0], 16)
@@ -87,9 +91,22 @@ expected += [(0x08e12728, 0)] + [(0x08000000, v) for v in (0xffff, 0xf0f0, 0xff,
 assert writes == expected and reads == [0x08000000, 0x08000002] * 2
 assert bytes(u.mem_read(0x02f00000, 4)) == bytes([0x1c, 0, 0xfa, 0])
 cases.append({'operation': 'identify', 'stores': len(writes)})
-for offset in [0x20000, 0, 0x4000, 0x8000, 0xc000, 1, 0x10000, 0x1c000, 0x40000, 0xffffffff]:
+if args.diagnostic:
+    assert not any(name in symbols for name in ('rec_run', 'rec_hw_erase', 'rec_hw_page'))
+    for maker, device in ((0, 0x02f00002), (0x02f00000, 0)):
+        reset()
+        assert call('rec_hw_identify', maker, device) == 0 and not writes and not reads
+        cases.append({'operation': 'identify', 'null_argument_rejected': True})
+    result = {'linked_elf_sha256': hashlib.sha256(elf).hexdigest(), 'cases': cases,
+              'case_count': len(cases), 'exact_halfword_commands_matched': True,
+              'erase_program_entry_points_absent': True, 'physical_hardware_accessed': False,
+              'limitation': '只验证映射/识别命令代码，不证明实卡映射或断电保持行为'}
+    (root / 'diagnostic-hardware-audit.json').write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
+    print(json.dumps(result, ensure_ascii=True))
+    sys.exit(0)
+for offset in [0x20000, 0, 0x4000, 0x8000, 0xc000, 1, 0x10000, 0x1c000, 0x40000, 0xffffffff] + ([0x14000, 0x18000, 0x3c000] if args.factory else []):
     reset()
-    valid = offset in (0x20000, 0, 0x4000, 0x8000, 0xc000)
+    valid = (offset == 0x20000 or (offset < 0x20000 and offset % 0x4000 == 0)) if args.factory else offset in (0x20000, 0, 0x4000, 0x8000, 0xc000)
     assert bool(call('rec_hw_erase', offset, 0x02f00100)) == valid
     assert writes == ([(0x08000000 + offset, v) for v in (0x50, 0x60, 0xd0, 0x20, 0xd0, 0x50, 0xff)] if valid else [])
     assert reads == ([0x08000000 + offset] if valid else [])
@@ -98,7 +115,7 @@ payload = bytes(index & 255 for index in range(256))
 u.mem_write(0x02f01000, payload)
 for offset in [0, 0x100, 0xff00, 0x20000, 0x3ff00, 1, 0x10000, 0x1ff00, 0x40000, 0xffffffff]:
     reset()
-    valid = offset in (0, 0x100, 0xff00, 0x20000, 0x3ff00)
+    valid = offset < 0x40000 and offset % 256 == 0 if args.factory else offset in (0, 0x100, 0xff00, 0x20000, 0x3ff00)
     assert bool(call('rec_hw_page', offset, 0x02f01000, 0x02f00100)) == valid
     expected = []
     if valid:

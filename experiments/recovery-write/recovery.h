@@ -6,6 +6,11 @@
 #define REC_GUARD 0x20000u
 #define REC_TOTAL (REC_SIZE + REC_GUARD)
 #define REC_PAGE 256u
+#ifdef REC_FACTORY_RESET
+#define REC_BLOCK_COUNT 9u
+#else
+#define REC_BLOCK_COUNT 5u
+#endif
 typedef struct {
  int (*read)(uint32_t, uint8_t *, uint32_t);
  int (*identify)(uint16_t *, uint16_t *);

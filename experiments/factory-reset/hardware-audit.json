@@ -1,0 +1,176 @@
+{
+  "linked_elf_sha256": "6c099eab6cd43ee68fee3d6feb1dc4f7513d44e760436a750ba024c4b9d1834f",
+  "cases": [
+    {
+      "operation": "identify",
+      "stores": 11
+    },
+    {
+      "operation": "erase",
+      "offset": 131072,
+      "accepted": true,
+      "stores": 7
+    },
+    {
+      "operation": "erase",
+      "offset": 0,
+      "accepted": true,
+      "stores": 7
+    },
+    {
+      "operation": "erase",
+      "offset": 16384,
+      "accepted": true,
+      "stores": 7
+    },
+    {
+      "operation": "erase",
+      "offset": 32768,
+      "accepted": true,
+      "stores": 7
+    },
+    {
+      "operation": "erase",
+      "offset": 49152,
+      "accepted": true,
+      "stores": 7
+    },
+    {
+      "operation": "erase",
+      "offset": 1,
+      "accepted": false,
+      "stores": 0
+    },
+    {
+      "operation": "erase",
+      "offset": 65536,
+      "accepted": true,
+      "stores": 7
+    },
+    {
+      "operation": "erase",
+      "offset": 114688,
+      "accepted": true,
+      "stores": 7
+    },
+    {
+      "operation": "erase",
+      "offset": 262144,
+      "accepted": false,
+      "stores": 0
+    },
+    {
+      "operation": "erase",
+      "offset": 4294967295,
+      "accepted": false,
+      "stores": 0
+    },
+    {
+      "operation": "erase",
+      "offset": 81920,
+      "accepted": true,
+      "stores": 7
+    },
+    {
+      "operation": "erase",
+      "offset": 98304,
+      "accepted": true,
+      "stores": 7
+    },
+    {
+      "operation": "erase",
+      "offset": 245760,
+      "accepted": false,
+      "stores": 0
+    },
+    {
+      "operation": "program",
+      "offset": 0,
+      "accepted": true,
+      "stores": 131
+    },
+    {
+      "operation": "program",
+      "offset": 256,
+      "accepted": true,
+      "stores": 131
+    },
+    {
+      "operation": "program",
+      "offset": 65280,
+      "accepted": true,
+      "stores": 131
+    },
+    {
+      "operation": "program",
+      "offset": 131072,
+      "accepted": true,
+      "stores": 131
+    },
+    {
+      "operation": "program",
+      "offset": 261888,
+      "accepted": true,
+      "stores": 131
+    },
+    {
+      "operation": "program",
+      "offset": 1,
+      "accepted": false,
+      "stores": 0
+    },
+    {
+      "operation": "program",
+      "offset": 65536,
+      "accepted": true,
+      "stores": 131
+    },
+    {
+      "operation": "program",
+      "offset": 130816,
+      "accepted": true,
+      "stores": 131
+    },
+    {
+      "operation": "program",
+      "offset": 262144,
+      "accepted": false,
+      "stores": 0
+    },
+    {
+      "operation": "program",
+      "offset": 4294967295,
+      "accepted": false,
+      "stores": 0
+    },
+    {
+      "operation": "rec_hw_identify",
+      "null_argument_rejected": true
+    },
+    {
+      "operation": "rec_hw_erase",
+      "null_argument_rejected": true
+    },
+    {
+      "operation": "rec_hw_page",
+      "null_argument_rejected": true
+    },
+    {
+      "operation": "rec_hw_page",
+      "null_argument_rejected": true
+    },
+    {
+      "operation": "erase_status_failure",
+      "status": 160
+    },
+    {
+      "operation": "erase_status_failure",
+      "status": 65535
+    }
+  ],
+  "case_count": 30,
+  "exact_halfword_commands_matched": true,
+  "interrupts_restored": true,
+  "physical_hardware_accessed": false,
+  "limitation": "仅验证编译后的 ARM 指令及地址白名单，不验证实卡响应和擦除几何"
+}

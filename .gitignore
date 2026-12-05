@@ -8,3 +8,6 @@ experiments/mapping-probe/build/
 experiments/mapping-probe/output/
 experiments/recovery-write/build/
 experiments/recovery-write/output/
+experiments/factory-reset/build/
+experiments/factory-reset/output/
+experiments/factory-reset/private/

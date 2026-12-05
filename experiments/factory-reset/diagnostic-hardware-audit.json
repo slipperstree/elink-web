@@ -1,0 +1,22 @@
+{
+  "linked_elf_sha256": "26036cc6470ef237fc4cb14da0ce7989a9664b4060ef9d00700ca3ea4a523345",
+  "cases": [
+    {
+      "operation": "identify",
+      "stores": 11
+    },
+    {
+      "operation": "identify",
+      "null_argument_rejected": true
+    },
+    {
+      "operation": "identify",
+      "null_argument_rejected": true
+    }
+  ],
+  "case_count": 3,
+  "exact_halfword_commands_matched": true,
+  "erase_program_entry_points_absent": true,
+  "physical_hardware_accessed": false,
+  "limitation": "只验证映射/识别命令代码，不证明实卡映射或断电保持行为"
+}
