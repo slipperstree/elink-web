@@ -1,8 +1,8 @@
 # elink-web
 
-> Local experimental branch: RTS is integrated into the main page but has not been deployed. The v4 hardware fixture passed on NDSL / ELink1 Mits512M; the main-page generation, write and save/load path also passed the user hardware test. High-address RTS remains untested on hardware.
+> RTS is experimental and off by default. The main-page generation, write and save/load path passed the user hardware test on NDSL / ELink1 Mits512M. High-address RTS remains untested on hardware.
 
-### Real-time save (local experiment)
+### Real-time save (experimental)
 
 When adding or replacing a ROM, “Enable real-time save (experimental)” is off by default. The preview includes the menu, 384 KiB snapshot and alignment. Insufficient space blocks writing. RTS currently requires an identified **ELink1 Mits512M V3.39C**. The entire allocatable game area is available; high-address RTS has not been hardware-tested. Other models and unsupported ROM entry points are blocked.
 
