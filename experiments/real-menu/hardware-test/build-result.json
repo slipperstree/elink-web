@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "title": "ELINKRTSTEST",
   "factoryHash": "ee9e47844348448774abc2817651019354ceb12df910f6c3a44e171ff4cf4e7d",
   "runtimeBootGuard": {
@@ -24,11 +24,23 @@
   "runtimeDisplayRestore": {
     "hookOffset": 525884,
     "stubOffset": 655104,
-    "romBytes": 24,
+    "romBytes": 16,
     "addedRamBytes": 0,
     "registers": [
-      "BLDALPHA",
+      "BLDALPHA"
+    ],
+    "excludedWriteOnly": [
       "BLDY"
+    ],
+    "hardwareVerified": false
+  },
+  "runtimeCapabilities": {
+    "cheats": "disabled-no-data",
+    "guide": "disabled-no-data",
+    "retainedVisibleRows": true,
+    "parserEntryGuards": [
+      6512,
+      8680
     ],
     "hardwareVerified": false
   },
@@ -64,9 +76,9 @@
     "addedBytes": 524288,
     "hardwareReady": false
   },
-  "codeLength": 2164,
-  "sourceSha256": "8c79b3204ed89d20d4f4da992c73be4a6b81bda43d7c8be3e853e72ab80db913",
-  "patchedSha256": "306ac4b5741d9fd596f0ceadf6dbd5444c1b5c511149f3e536d24f82a3c7753e",
+  "codeLength": 2680,
+  "sourceSha256": "cdef5bf6d63755e4052459c96a955c42b2b2f66c5085ce6d9d9d4423167b77d2",
+  "patchedSha256": "967fa73e56ae0216cf4fdfc06f7514219788c8851b1c38f553ff60c1adda7989",
   "sourceDescription": "Self-written ARM VBlank counter, color selector and RAM sentinels",
   "physicalTested": false
 }

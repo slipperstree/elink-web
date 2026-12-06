@@ -20,6 +20,14 @@ for offset, original, patched in [(0xcc0, 0xe243cc68, 0xe243cc69), (0xcc4, 0xe25
                                   (0xcd0, 0x025ccf5d, 0x93530074)]:
     assert struct.unpack_from('<I', menu, offset)[0] == patched
     struct.pack_into('<I', original_menu, offset, original)
+for offset, original, patched in [(0x1970, 0xe92d4ff0, 0xe12fff1e), (0x21e8, 0xe92d4ff8, 0xe12fff1e),
+                                  (0x2758, 0x15c08491, 0xe5c05491), (0x27f0, 0xe3500004, 0xe35000ff),
+                                  (0x2824, 0xe3500004, 0xe35000ff)]:
+    assert struct.unpack_from('<I', menu, offset)[0] == patched
+    struct.pack_into('<I', original_menu, offset, original)
+for offset in (0x59fd, 0x5b21):
+    assert menu[offset] == 0
+    original_menu[offset] = 1
 assert hashlib.sha256(original_menu).hexdigest() == '7a3706cb4889611823a016df41dca7307fcaffdce1ec40d08656aae60970ce76'
 
 class NativeFlashReplay:

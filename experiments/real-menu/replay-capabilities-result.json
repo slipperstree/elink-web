@@ -1,0 +1,37 @@
+{
+  "factoryHash": "ee9e47844348448774abc2817651019354ceb12df910f6c3a44e171ff4cf4e7d",
+  "fixtureHash": "e7b1b4fd658e001691540f49172237f0a4c12cc9cf13546a6ef2cd2f0c6c454e",
+  "disabledMenuDispatchCases": [
+    {
+      "slot": 4,
+      "forcedEnabledFlag": false,
+      "returnedToMainDispatch": true,
+      "cpuWrites": 0,
+      "romOrSramMapped": false
+    },
+    {
+      "slot": 5,
+      "forcedEnabledFlag": false,
+      "returnedToMainDispatch": true,
+      "cpuWrites": 0,
+      "romOrSramMapped": false
+    },
+    {
+      "slot": 4,
+      "forcedEnabledFlag": true,
+      "returnedToMainDispatch": true,
+      "cpuWrites": 0,
+      "romOrSramMapped": false
+    },
+    {
+      "slot": 5,
+      "forcedEnabledFlag": true,
+      "returnedToMainDispatch": true,
+      "cpuWrites": 0,
+      "romOrSramMapped": false
+    }
+  ],
+  "leftRightCannotReenable": true,
+  "startupDisablesRegardlessOfPriorFlags": true,
+  "hardwareReady": false
+}

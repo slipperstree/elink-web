@@ -46,7 +46,7 @@ const factory = await loadFactoryRealMenu(new Uint8Array(await readFile(resolve(
 const patched = patchRealMenu(source, factory);
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 await writeFile(join(out, 'ELinkRTSTest-source.gba'), source);
-await writeFile(join(out, 'ELinkRTSTest-v3.gba'), patched.bytes);
+await writeFile(join(out, 'ELinkRTSTest-v4.gba'), patched.bytes);
 await writeFile(join(out, 'build.json'), JSON.stringify({ ...patched.report, layout: patched.layout,
   codeLength: code.length, sourceSha256: hash(source), patchedSha256: hash(patched.bytes),
   sourceDescription: 'Self-written ARM VBlank counter, color selector and RAM sentinels',

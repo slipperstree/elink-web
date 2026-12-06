@@ -1,8 +1,9 @@
 {
   "sourceInstructionSet": "Thumb",
   "factoryHash": "ee9e47844348448774abc2817651019354ceb12df910f6c3a44e171ff4cf4e7d",
-  "fixtureHash": "20aa84f9e273ca5034b2ccf6f3142a46b09f0be3c5249f57763bb279b7aaf473",
+  "fixtureHash": "e7b1b4fd658e001691540f49172237f0a4c12cc9cf13546a6ef2cd2f0c6c454e",
   "compressedSramWindows": 2,
+  "writeOnlyBldyCpuReadRejected": true,
   "excludedGameMemoryRanges": [
     {
       "address": "0x0203e2a0",
@@ -26,7 +27,7 @@
       "0x6000000": true,
       "0x7000000": true
     },
-    "displayRegisters": 11
+    "displayRegisters": 10
   },
   "differentStateThenLoad": {
     "cpuRegisters": true,
@@ -39,7 +40,7 @@
       "0x6000000": true,
       "0x7000000": true
     },
-    "displayRegisters": 11
+    "displayRegisters": 10
   },
   "flashIntents": [
     [

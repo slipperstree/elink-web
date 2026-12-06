@@ -3,6 +3,7 @@ import { planRealMenu } from './layout.js';
 import { copyFactoryRealMenu } from './assets.js';
 import { installBootHeaderGuard } from './boot-guard.js';
 import { installDisplayRestore } from './display-restore.js';
+import { disableUnsupportedMenus } from './menu-capabilities.js';
 
 const read32 = (bytes, offset) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(offset, true);
 const write32 = (bytes, offset, value) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).setUint32(offset, value, true);
@@ -24,6 +25,7 @@ export function patchRealMenu(input, factory, { model = 3 } = {}) {
   if (['Lit', 'Mit'].includes(String.fromCharCode(...input.subarray(0xa0, 0xa3)))) throw new Error('realMenuProtectedTitle');
   const assets = copyFactoryRealMenu(factory);
   const runtimeBootGuard = installBootHeaderGuard(assets.menu, model);
+  const runtimeCapabilities = disableUnsupportedMenus(assets.menu);
   if (find(input, assets.irq.subarray(0x124, 0x178)) >= 0) throw new Error('realMenuAlreadyPatched');
   const bytes = new Uint8Array(layout.imageLength).fill(0xff);
   bytes.set(input);
@@ -69,7 +71,7 @@ export function patchRealMenu(input, factory, { model = 3 } = {}) {
   const runtimeDisplayRestore = installDisplayRestore(bytes, layout);
   const runtimeState = Math.floor((0x08000000 + layout.resumeOffset + 0x28000) / 0x20000) * 0x20000 - 0x08000000;
   if (runtimeState !== layout.stateOffset || layout.stateOffset + 0x60000 !== bytes.length) throw new Error('realMenuLayout');
-  return { bytes, layout, report: { version: 3, title, factoryHash: factory.sourceHash, runtimeBootGuard, runtimeDisplayRestore,
+  return { bytes, layout, report: { version: 4, title, factoryHash: factory.sourceHash, runtimeBootGuard, runtimeDisplayRestore, runtimeCapabilities,
     model, menu: factory.menu, callbacks, genericFixes, edits,
     hotkey: 'L+R+Start', hardwareReady: false,
     limitations: ['尚未验证 RTS 实机擦写和保存/载入', '仅支持 Mits512M 与标准 ARM 入口',

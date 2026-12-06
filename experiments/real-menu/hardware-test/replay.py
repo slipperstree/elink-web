@@ -5,11 +5,11 @@ import struct
 import sys
 if '--pydeps' in sys.argv:
     sys.path.insert(0, sys.argv[sys.argv.index('--pydeps') + 1])
-from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM, UC_HOOK_MEM_WRITE
+from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM, UC_HOOK_MEM_WRITE, UC_HOOK_MEM_READ
 from unicorn.arm_const import *
 
 out = Path(__file__).resolve().parents[1] / 'output/hardware-test'
-rom = (out / 'ELinkRTSTest-v3.gba').read_bytes()
+rom = (out / 'ELinkRTSTest-v4.gba').read_bytes()
 build = json.loads((out / 'build.json').read_text(encoding='utf8'))
 symbols = {line.split()[2]: int(line.split()[0], 16)
            for line in (out / 'symbols.txt').read_text().splitlines() if len(line.split()) == 3}
@@ -25,6 +25,29 @@ uc.mem_write(0x04000130, struct.pack('<H', 0x3ff))
 uc.reg_write(UC_ARM_REG_CPSR, 0x1f)
 uc.reg_write(UC_ARM_REG_SP, 0x03007f00)
 ready = []
+vcount_reads = 0
+page_writes = []
+
+
+def hardware_read(emu, access, address, size, value, data):
+    global vcount_reads
+    if address == 0x04000054:
+        raise AssertionError('测试程序不能读取只写的 BLDY')
+    if address == 0x04000006:
+        # 仅供忙等/分段视频内存检查走通，不模拟真实扫描线时序。
+        vcount_reads += 1
+        emu.mem_write(address, struct.pack('<H', 0 if vcount_reads % 100 == 1 else 160))
+
+
+def video_write(emu, access, address, size, value, data):
+    if 0x05000000 <= address < 0x08000000:
+        assert size >= 2, '视频内存不允许按字节写入'
+    if address == 0x04000000:
+        page_writes.append(value)
+
+
+uc.hook_add(UC_HOOK_MEM_READ, hardware_read, begin=0x04000000, end=0x040003ff)
+uc.hook_add(UC_HOOK_MEM_WRITE, video_write)
 
 
 def io_write(emu, access, address, size, value, data):
@@ -56,9 +79,19 @@ assert u32(symbols['frames']) == 1
 uc.emu_start(resume, 0, count=5000000)
 assert u32(symbols['ram_ok']) == 1
 assert len(set(bytes(uc.mem_read(0x06000000, 240 * 160 * 2)))) > 2
+# 故意破坏一个 EWRAM 哨兵，确认不是为了“变绿”而删掉实际内存检查。
+uc.mem_write(0x02001234, b'\x00')
+uc.mem_write(symbols['frames'], struct.pack('<I', 2))
+uc.emu_start(uc.reg_read(UC_ARM_REG_PC), 0, count=5000000)
+assert u32(symbols['ram_ok']) == 0
+assert u32(symbols['failed_address']) == 0x02001234
+assert u32(symbols['failed_actual']) == 0
+assert u32(symbols['failed_expected']) != 0
+assert 0x414 in page_writes and 0x404 in page_writes
 result = {'patchedSha256': build['patchedSha256'], 'bootToMain': True,
           'nativeIrqAndGameCallbackInstalled': True, 'ordinaryVblankIncrementsCounter': True,
-          'ramSentinelsPass': True, 'bitmapDrawn': True, 'physicalTested': False,
+          'ramSentinelsPassBeforeInjectedError': True, 'injectedErrorReportedAtExactAddress': True,
+          'writeOnlyBldyReadsRejected': True, 'mode4BothPagesUsed': True, 'bitmapDrawn': True, 'physicalTested': False,
           'limitations': ['IRQ event injected; no real display scanout or Flash erase/program']}
 (out / 'replay.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf8')
 print(json.dumps(result))

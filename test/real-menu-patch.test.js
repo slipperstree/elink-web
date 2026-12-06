@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { loadFactoryRealMenu, copyFactoryRealMenu } from '../experiments/real-menu/assets.js';
 import { patchRealMenu } from '../experiments/real-menu/patch.js';
+import { capabilityWords, capabilityBytes } from '../experiments/real-menu/menu-capabilities.js';
 
 // 可移植测试不携带原厂文件；本地开发时准备文件后才运行真实资源集成测试。
 const path = new URL('../experiments/real-menu/private/ELINK.EXE', import.meta.url);
@@ -31,7 +32,15 @@ local('真实原厂资源：入口、回调、菜单和快照布局一致，输�
   // 运行时保护只替换原厂判断区的五条指令，其余资源逐字节保持原样。
   const actualMenu = bytes.subarray(layout.menuOffset, layout.menuOffset + assets.menu.length);
   assert.deepEqual(actualMenu.subarray(0, 0xcc0), assets.menu.subarray(0, 0xcc0));
-  assert.deepEqual(actualMenu.subarray(0xcd4), assets.menu.subarray(0xcd4));
+  const restoredMenu = actualMenu.slice();
+  for (const [at, original, patched] of capabilityWords) {
+    assert.equal(read32(actualMenu, at), patched);
+    new DataView(restoredMenu.buffer).setUint32(at, original, true);
+  }
+  for (const at of capabilityBytes) { assert.equal(actualMenu[at], 0); restoredMenu[at] = 1; }
+  assert.deepEqual(restoredMenu.subarray(0xcd4), assets.menu.subarray(0xcd4));
+  assert.deepEqual(result.report.runtimeDisplayRestore.registers, ['BLDALPHA']);
+  assert.deepEqual(result.report.runtimeDisplayRestore.excludedWriteOnly, ['BLDY']);
   assert.deepEqual(result.report.runtimeBootGuard.protectedPrefixes, ['Lit', 'Mit']);
   assert.equal(result.report.runtimeBootGuard.addedRamBytes, 0);
   assert.equal(read32(actualMenu, 0xccc), 0x95d230a2);

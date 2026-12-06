@@ -1,9 +1,12 @@
 {
-  "patchedSha256": "306ac4b5741d9fd596f0ceadf6dbd5444c1b5c511149f3e536d24f82a3c7753e",
+  "patchedSha256": "967fa73e56ae0216cf4fdfc06f7514219788c8851b1c38f553ff60c1adda7989",
   "bootToMain": true,
   "nativeIrqAndGameCallbackInstalled": true,
   "ordinaryVblankIncrementsCounter": true,
-  "ramSentinelsPass": true,
+  "ramSentinelsPassBeforeInjectedError": true,
+  "injectedErrorReportedAtExactAddress": true,
+  "writeOnlyBldyReadsRejected": true,
+  "mode4BothPagesUsed": true,
   "bitmapDrawn": true,
   "physicalTested": false,
   "limitations": [

@@ -53,9 +53,11 @@ def seed_game(ctx, salt, thumb=False):
     uc.mem_write(0x04000000, bytes(0x400))
     display = {0x00: 0x1043, 0x04: 0x8, 0x08: 0x1c00, 0x0a: 0x1d01,
                0x0c: 0x1e02, 0x0e: 0x1f03, 0x48: 0x1234, 0x4a: 0x2345,
-               0x50: 0x0841, 0x52: 0x0808, 0x54: 0x0007}
+               0x50: 0x0841, 0x52: 0x0808}
     for offset, value in display.items():
         uc.mem_write(0x04000000 + offset, struct.pack('<H', value ^ (salt & 3)))
+    # 只写寄存器的总线读值不是先前写入值；在备份中放入毒值，禁止恢复器读取它。
+    uc.mem_write(0x04000054, struct.pack('<H', 0xbeef ^ salt))
     uc.mem_write(0x04000130, struct.pack('<H', 0xf7))
     uc.mem_write(0x04000200, struct.pack('<H', 1))
     uc.mem_write(0x04000208, struct.pack('<H', 1))
@@ -86,6 +88,9 @@ def seed_game(ctx, salt, thumb=False):
 
 
 def prepare_hotkey(ctx):
+    def reject_write_only_read(emu, access, address, size, value, data):
+        raise AssertionError('BLDY is write-only; CPU read must not be treated as saved brightness')
+    ctx['uc'].hook_add(UC_HOOK_MEM_READ, reject_write_only_read, begin=0x04000054, end=0x04000055)
     ctx['uc'].mem_map(0, 0x4000)
     # push {r0-r3,ip,lr}; 设置 BIOS 返回地址；调用 03007FFC；pop; subs pc,lr,#4。
     for address, word in {0x100: 0xe92d500f, 0x104: 0xe28fe02c,
@@ -193,6 +198,7 @@ assert intents == [(operation, layout['stateOffset'] + delta)
 result = {'sourceInstructionSet': 'Thumb' if thumb_source else 'ARM',
           'factoryHash': ctx['report']['factoryHash'], 'fixtureHash': ctx['result']['fixtureHash'],
           'compressedSramWindows': compressed_windows,
+          'writeOnlyBldyCpuReadRejected': True,
           'excludedGameMemoryRanges': [{'address': '0x0203e2a0', 'length': 52, 'reason': 'factory register workspace'},
                                        {'address': '0x03007cc4', 'length': 60, 'reason': 'configured BIOS/native IRQ stack'}],
           'saveThenResume': first, 'differentStateThenLoad': second,

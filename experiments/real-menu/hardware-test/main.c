@@ -7,6 +7,20 @@
 static volatile uint32_t frames;
 static volatile uint32_t color;
 static volatile uint32_t ram_ok;
+static volatile uint32_t failed_address, failed_expected, failed_actual;
+static volatile uint32_t front_page, draw_page, video_cursor;
+
+static uint16_t palette_value(uint32_t i) {
+    static const uint16_t colors[] = {0, 0x7fff, 0x3000, 0x0180, 0x0010, 0x03e0, 0x001f};
+    return i < 7 ? colors[i] : (uint16_t)(i ^ 0x1234);
+}
+
+static int mismatch(uint32_t address, uint32_t expected, uint32_t actual) {
+    /* 只保留第一次异常，后续重绘不能冲掉定位信息。 */
+    if (ram_ok) { failed_address = address; failed_expected = expected; failed_actual = actual; }
+    ram_ok = 0;
+    return 0;
+}
 
 void irq_tick(void) {
     uint16_t flags = REG16(0x04000202);
@@ -26,26 +40,51 @@ static void initialize_memory(void) {
     for (uint32_t i = 0x1000; i < 0x6000; i++)
         ((volatile uint8_t *)0x03000000)[i] = expected_byte(i + 7);
     for (uint32_t i = 0; i < 512; i++) {
-        ((volatile uint16_t *)0x05000000)[i] = (uint16_t)(i ^ 0x1234);
+        ((volatile uint16_t *)0x05000000)[i] = palette_value(i);
         ((volatile uint16_t *)0x07000000)[i] = (uint16_t)(i ^ 0x4321);
     }
 }
 
 static int check_memory(void) {
-    /* 颜色切换时才写显示效果；每帧不重写，避免把 RTS 恢复错误悄悄掩盖掉。 */
-    if (REG16(0x04000050) != 0x84 || REG16(0x04000054) != color * 4 ||
-        REG16(0x04000052) != ((color + 4) | ((12 - color) << 8))) return 0;
+    /* 只核对可读寄存器：BLDY(54h) 是只写，读回比较会在真机误报。 */
+    uint16_t actual = REG16(0x04000050);
+    if (actual != 0) return mismatch(0x04000050, 0, actual);
+    uint16_t alpha = (color + 4) | ((12 - color) << 8);
+    actual = REG16(0x04000052);
+    if (actual != alpha) return mismatch(0x04000052, alpha, actual);
     for (uint32_t i = 0x1000; i < 0x40000; i++) {
         if (i >= 0x3e2a0 && i < 0x3e2d4) continue;
-        if (((volatile uint8_t *)0x02000000)[i] != expected_byte(i)) return 0;
+        uint8_t value = ((volatile uint8_t *)0x02000000)[i];
+        if (value != expected_byte(i)) return mismatch(0x02000000 + i, expected_byte(i), value);
     }
-    for (uint32_t i = 0x1000; i < 0x6000; i++)
-        if (((volatile uint8_t *)0x03000000)[i] != expected_byte(i + 7)) return 0;
-    for (uint32_t i = 0; i < 512; i++) {
-        if (((volatile uint16_t *)0x05000000)[i] != (uint16_t)(i ^ 0x1234)) return 0;
-        if (((volatile uint16_t *)0x07000000)[i] != (uint16_t)(i ^ 0x4321)) return 0;
+    for (uint32_t i = 0x1000; i < 0x6000; i++) {
+        uint8_t value = ((volatile uint8_t *)0x03000000)[i];
+        if (value != expected_byte(i + 7)) return mismatch(0x03000000 + i, expected_byte(i + 7), value);
     }
     return 1;
+}
+
+static void check_video_memory(void) {
+    /* 每次 VBlank 只检查 64 项，避免整区循环跨过可安全访问 OAM 的时间段。 */
+    for (unsigned n = 0; n < 64; n++) {
+        uint16_t line = REG16(0x04000006);
+        if (line < 160 || line >= 226) return;
+        uint32_t i = video_cursor;
+        uint16_t value = ((volatile uint16_t *)0x05000000)[i];
+        if (value != palette_value(i)) { mismatch(0x05000000 + i * 2, palette_value(i), value); return; }
+        value = ((volatile uint16_t *)0x07000000)[i];
+        if (value != (uint16_t)(i ^ 0x4321)) { mismatch(0x07000000 + i * 2, i ^ 0x4321, value); return; }
+        video_cursor = (i + 1) & 511;
+    }
+}
+
+static void flip_page(void) {
+    /* Mode 4 双缓冲：完整绘制后台页之后，只在 VBlank 切换前台页。 */
+    while (REG16(0x04000006) >= 160) {}
+    while (REG16(0x04000006) < 160) {}
+    front_page = draw_page;
+    REG16(0x04000000) = 0x0404 | (front_page << 4);
+    check_video_memory();
 }
 
 /* 5x7 字模仅含测试页面使用的字符，避免字体或游戏素材依赖。 */
@@ -66,9 +105,18 @@ static const uint8_t font[][7] = {
 };
 
 static void rect(unsigned x, unsigned y, unsigned w, unsigned h, uint16_t pixel) {
-    volatile uint16_t *screen = (volatile uint16_t *)0x06000000;
-    for (unsigned row = y; row < y + h; row++)
-        for (unsigned col = x; col < x + w; col++) screen[row * 240 + col] = pixel;
+    volatile uint16_t *screen = (volatile uint16_t *)(0x06000000 + draw_page * 0xa000);
+    for (unsigned row = y; row < y + h; row++) {
+        for (unsigned col = x; col < x + w;) {
+            unsigned index = row * 240 + col;
+            if (!(col & 1) && col + 1 < x + w) {
+                screen[index / 2] = pixel | (pixel << 8); col += 2;
+            } else {
+                unsigned shift = (col & 1) * 8;
+                screen[index / 2] = (screen[index / 2] & ~(255u << shift)) | (pixel << shift); col++;
+            }
+        }
+    }
 }
 
 static void text(unsigned x, unsigned y, const char *value, uint16_t pixel) {
@@ -85,19 +133,27 @@ static void text(unsigned x, unsigned y, const char *value, uint16_t pixel) {
 static void number(unsigned x, unsigned y, uint32_t value) {
     char output[9]; output[8] = 0;
     for (int i = 7; i >= 0; i--) { output[i] = '0' + value % 10; value /= 10; }
-    text(x, y, output, 0x7fff);
+    text(x, y, output, 1);
+}
+
+static void hexnumber(unsigned x, unsigned y, uint32_t value) {
+    char output[9]; output[8] = 0;
+    for (int i = 7; i >= 0; i--) { output[i] = "0123456789ABCDEF"[value & 15]; value >>= 4; }
+    text(x, y, output, 1);
 }
 
 int main(void) {
     REG16(0x04000208) = 0;
+    REG16(0x04000000) = 0x80; /* 初始化调色板/OAM 时强制关闭显示。 */
     initialize_memory();
     frames = 0; color = 0; ram_ok = 1;
-    REG16(0x04000000) = 0x0403; /* Mode 3 + BG2；不用无法读取的滚动/仿射变化。 */
+    front_page = 0; draw_page = 1; video_cursor = 0;
+    REG16(0x04000000) = 0x0404; /* Mode 4 双页，保持原厂恢复使用的单位仿射参数。 */
     REG16(0x04000020) = REG16(0x04000026) = 0x100;
     REG16(0x04000022) = REG16(0x04000024) = 0;
     *(volatile uint32_t *)0x04000028 = *(volatile uint32_t *)0x0400002c = 0;
     REG16(0x04000004) = 8;
-    REG16(0x04000050) = 0x84; /* BG2 亮度增加；同时核对两个新增恢复寄存器。 */
+    REG16(0x04000050) = 0; /* 不使用无法通用捕获的亮度效果；ALPHA 仍按状态核对。 */
     REG16(0x04000052) = 0x0c04;
     REG16(0x04000054) = 0;
     REG16(0x04000200) = 1;
@@ -111,20 +167,25 @@ int main(void) {
         uint16_t keys = REG16(0x04000130);
         if ((previous & 1) && !(keys & 1)) {
             color = (color + 1) % 3;
-            REG16(0x04000054) = color * 4;
             REG16(0x04000052) = (color + 4) | ((12 - color) << 8);
         }
         previous = keys;
         /* 每次重绘核对内存；若恢复失败，让错误留在屏幕上。 */
         if (!check_memory()) ram_ok = 0;
-        static const uint16_t backgrounds[] = {0x3000, 0x0180, 0x0010};
-        rect(0, 0, 240, 160, backgrounds[color]);
-        text(12, 12, "ELINK RTS TEST", 0x7fff);
-        text(12, 32, "FRAME", 0x7fff); number(66, 32, now);
-        text(12, 48, "COLOR", 0x7fff); number(66, 48, color);
-        text(12, 68, ram_ok ? "RAM OK" : "RAM FAIL", ram_ok ? 0x03e0 : 0x001f);
-        text(12, 90, "A CHANGE COLOR", 0x7fff);
-        text(12, 104, "L R START MENU", 0x7fff);
-        rect((now / 4) % 208, 130, 32, 12, 0x7fff);
+        draw_page = front_page ^ 1;
+        rect(0, 0, 240, 160, color + 2);
+        text(12, 10, "ELINK RTS TEST V4", 1);
+        text(12, 26, "FRAME", 1); number(66, 26, now);
+        text(12, 38, "COLOR", 1); number(66, 38, color);
+        text(12, 54, ram_ok ? "RAM OK" : "RAM FAIL", ram_ok ? 5 : 6);
+        if (!ram_ok) {
+            text(12, 68, "ADDR", 1); hexnumber(48, 68, failed_address);
+            text(12, 80, "EXP", 1); hexnumber(48, 80, failed_expected);
+            text(12, 92, "GOT", 1); hexnumber(48, 92, failed_actual);
+        }
+        text(12, 108, "A CHANGE COLOR", 1);
+        text(12, 120, "L R START MENU", 1);
+        rect((now / 4) % 208, 140, 32, 10, 1);
+        flip_page();
     }
 }

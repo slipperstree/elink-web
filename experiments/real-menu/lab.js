@@ -7,6 +7,7 @@ import { inspectRomSave, patchRomToSram } from '../../src/rom-save.js';
 const $ = id => document.getElementById(id);
 let factory, input, filename, busy = false, revision = 0;
 const errors = {
+  realMenuCapabilities: '禁用未实现菜单时原厂模板不匹配，已拒绝生成',
   realMenuDisplayRestore: '显示状态恢复补丁的原厂模板或布局不匹配，已拒绝生成',
   realMenuBootGuard: '即时存档写入保护与原厂菜单版本不匹配，已拒绝生成',
   realMenuProtectedTitle: '该 ROM 标题会触发引导区写入保护，暂不支持为它启用即时存档',
