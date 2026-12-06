@@ -1,5 +1,19 @@
 # Real 菜单 / RTS：Mits 运行时保护阶段
 
+## 实机地址检查回传（2026-12-06）
+
+用户运行 `ELinkRTSAddressCheck.nds` v0.2 后提供 `recovery/map0000.txt`；此前只在实验页面生成 RTS ROM，尚未烧录该 ROM。
+
+- 9 个游戏，每个 4 个位置，共 36 个取样点；两种模式共 72 条记录全部匹配，`mismatches=0`。
+- 19 个取样点具有零映射窗口下的独立地址基线，均与游戏映射窗口匹配。
+- 其余 17 个高地址点只有两种模式之间的一致性；日志按模式计数，因此 `high_window_unproven=34`，不是 34 个不匹配。
+- 程序结束时已返回零映射；引导 128 KiB 和菜单前 16 KiB 与开始时逐字节一致。这里没有覆盖整个菜单 128 KiB，也不代表整个 Flash 均已比对。
+- 本次没有执行 Flash 擦除/编程，没有测试 RTS 保存、载入或 CPU/画面最终恢复；`hardware_write_authorized=0`，`hardwareReady` 继续保持 false。
+
+日志 SHA-256：`2fd1fdc3cd7e3c2e38b0b20df63d9e072d89dc535327d7ca43a5abcd6435600a`。原日志与解析报告分别保存为 `experiments/mapping-probe/physical-map0000.txt`、`physical-result-2026-12-06.json`，复核脚本为同目录 `verify-physical-result.py`。
+
+这个结果支持已抽样位置的读取映射一致性，不证明高地址对应关系、擦除几何或 RTS 写入安全。下一阶段继续完善完整恢复路径验证和可观察的小型测试 ROM；当前不要求用户烧录刚生成的 RTS ROM，不部署。
+
 日期：2026-12-06（Asia/Tokyo）。按用户要求回到即时存档开发，停止供电分析；继续只做本地阶段提交，不推送、不部署。
 
 ## 本阶段完成

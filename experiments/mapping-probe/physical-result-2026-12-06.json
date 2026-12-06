@@ -1,0 +1,19 @@
+{
+  "source": "map0000.txt",
+  "sourceSha256": "2fd1fdc3cd7e3c2e38b0b20df63d9e072d89dc535327d7ca43a5abcd6435600a",
+  "probeVersion": "0.2",
+  "gameCount": 9,
+  "uniqueGameSamplePoints": 36,
+  "modeSampleRecords": 72,
+  "independentBaselinePoints": 19,
+  "highWindowUnprovenPoints": 17,
+  "highWindowUnprovenModeRecords": 34,
+  "mismatches": 0,
+  "boot128KiBAndMenu16KiBUnchanged": true,
+  "hardwareReady": false,
+  "limitations": [
+    "CRC32 fingerprints, not complete game comparison",
+    "High window has mode consistency only, no independent address baseline",
+    "No Flash erase/program or complete CPU/graphics restore tested"
+  ]
+}
