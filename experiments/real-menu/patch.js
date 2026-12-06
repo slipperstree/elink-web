@@ -2,6 +2,7 @@
 import { planRealMenu } from './layout.js';
 import { copyFactoryRealMenu } from './assets.js';
 import { installBootHeaderGuard } from './boot-guard.js';
+import { installDisplayRestore } from './display-restore.js';
 
 const read32 = (bytes, offset) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(offset, true);
 const write32 = (bytes, offset, value) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).setUint32(offset, value, true);
@@ -65,10 +66,13 @@ export function patchRealMenu(input, factory, { model = 3 } = {}) {
   // 原厂菜单会额外读取到 0x7FC0 字节。初始化整个代码区的空白，
   // 但快照区保持 FF，避免将尚未建立的快照误认为有效存档。
   bytes.fill(0, layout.menuOffset + assets.menu.length, layout.stateOffset);
+  const runtimeDisplayRestore = installDisplayRestore(bytes, layout);
   const runtimeState = Math.floor((0x08000000 + layout.resumeOffset + 0x28000) / 0x20000) * 0x20000 - 0x08000000;
   if (runtimeState !== layout.stateOffset || layout.stateOffset + 0x60000 !== bytes.length) throw new Error('realMenuLayout');
-  return { bytes, layout, report: { version: 2, title, factoryHash: factory.sourceHash, runtimeBootGuard,
+  return { bytes, layout, report: { version: 3, title, factoryHash: factory.sourceHash, runtimeBootGuard, runtimeDisplayRestore,
     model, menu: factory.menu, callbacks, genericFixes, edits,
     hotkey: 'L+R+Start', hardwareReady: false,
-    limitations: ['尚未验证真实卡带地址映射与运行时擦除边界', '仅支持 Mits512M 与标准 ARM 入口', '未配置金手指和攻略内容'] } };
+    limitations: ['尚未验证 RTS 实机擦写和保存/载入', '仅支持 Mits512M 与标准 ARM 入口',
+      '原厂占用 EWRAM 0x0203E2A0..0x0203E2D3 共 52 字节，不保留该处游戏数据',
+      '不保证只写显示寄存器、音频 FIFO、定时器相位和 DMA 时序的无损恢复', '未配置金手指和攻略内容'] } };
 }

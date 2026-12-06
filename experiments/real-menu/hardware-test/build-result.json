@@ -1,0 +1,72 @@
+{
+  "version": 3,
+  "title": "ELINKRTSTEST",
+  "factoryHash": "ee9e47844348448774abc2817651019354ceb12df910f6c3a44e171ff4cf4e7d",
+  "runtimeBootGuard": {
+    "model": 3,
+    "protectedPrefixes": [
+      "Lit",
+      "Mit"
+    ],
+    "eraseEntry": 3240,
+    "haltOffset": 3288,
+    "instructionOffsets": [
+      3264,
+      3268,
+      3272,
+      3276,
+      3280
+    ],
+    "addedRamBytes": 0,
+    "onProtectedHeader": "halt-before-erase",
+    "hardwareVerified": false
+  },
+  "runtimeDisplayRestore": {
+    "hookOffset": 525884,
+    "stubOffset": 655104,
+    "romBytes": 24,
+    "addedRamBytes": 0,
+    "registers": [
+      "BLDALPHA",
+      "BLDY"
+    ],
+    "hardwareVerified": false
+  },
+  "model": 3,
+  "menu": "REALMENU_LITE",
+  "callbacks": 1,
+  "genericFixes": 0,
+  "edits": [
+    {
+      "offset": 276,
+      "length": 4,
+      "reason": "irq-callback"
+    }
+  ],
+  "hotkey": "L+R+Start",
+  "hardwareReady": false,
+  "limitations": [
+    "尚未验证 RTS 实机擦写和保存/载入",
+    "仅支持 Mits512M 与标准 ARM 入口",
+    "原厂占用 EWRAM 0x0203E2A0..0x0203E2D3 共 52 字节，不保留该处游戏数据",
+    "不保证只写显示寄存器、音频 FIFO、定时器相位和 DMA 时序的无损恢复",
+    "未配置金手指和攻略内容"
+  ],
+  "layout": {
+    "model": 3,
+    "romLength": 524288,
+    "irqOffset": 524288,
+    "menuOffset": 527124,
+    "resumeOffset": 525672,
+    "stateOffset": 655360,
+    "stateLength": 393216,
+    "imageLength": 1048576,
+    "addedBytes": 524288,
+    "hardwareReady": false
+  },
+  "codeLength": 2164,
+  "sourceSha256": "8c79b3204ed89d20d4f4da992c73be4a6b81bda43d7c8be3e853e72ab80db913",
+  "patchedSha256": "306ac4b5741d9fd596f0ceadf6dbd5444c1b5c511149f3e536d24f82a3c7753e",
+  "sourceDescription": "Self-written ARM VBlank counter, color selector and RAM sentinels",
+  "physicalTested": false
+}

@@ -1,4 +1,31 @@
-# Real 菜单 / RTS：Mits 运行时保护阶段
+# Real 菜单 / RTS：恢复验证与实机测试准备
+
+## v3：完整恢复路径回放与显示修正
+
+本节是地址日志回传之后的新结果；下文较早阶段的“未执行最终恢复”仅描述当时的验证范围。
+
+- 新增 `experiments/real-menu/replay-restore.py`，从热键之前植入游戏状态，执行真实捕获、压缩、保存包装、恢复尾段，并通过等价 BIOS IRQ 协议回到游戏。没有读取宿主 BIOS，没有连接设备。
+- 两组分别覆盖 ARM + 单片 SRAM、Thumb + 两片 SRAM；都先“保存并返回”，然后让 CPU、内存和显示参数变化、再次进入菜单，载入旧快照。两组均通过。
+- 比较 R0..R14、返回 PC、CPSR 的模式/Thumb/条件标志、原厂保存的 FIQ R8..R13、SVC/ABT/UND SP，以及游戏 System SP/LR；其他异常模式的 LR/SPSR 不在原厂保存范围，不能宣称所有异常上下文均完整还原。
+- 比较 EWRAM 256 KiB、IWRAM 32 KiB、VRAM 96 KiB、调色板 1 KiB、OAM 1 KiB。精确例外是原厂 EWRAM 工作区 `0x0203E2A0..0x0203E2D3` 共 **52 字节**，以及本次模拟 IRQ 栈的 `0x03007CC4..0x03007CFF` 共 60 字节。回调槽也参与比较，没有宽泛排除 IWRAM 尾部。
+- 原厂先写 52 字节上下文，再压缩 EWRAM，因此这 52 字节里的原游戏数据实际丢失。游戏若使用该区域，仍可能不兼容；本次不擅自重写整套原厂内存布局。
+- 完整路径比对发现原厂未恢复 `BLDALPHA/BLDY`。新增 `display-restore.js`：在 ROM IRQ 的 `+0x63C` 原地改一条分支，转到菜单复制范围之外、快照之前的 **24 字节 ROM** 辅助代码，恢复两个可读寄存器后返回原指令流；不新增 RAM，不移动 IRQ/菜单/快照。
+- 生成报告版本升为 **3**，包括 `runtimeDisplayRestore`；旧实验 ROM 需要从原始 ROM 重新生成。原 Mits/Lite 引导保护继续有效。
+- 11 项可读显示设置，包括 BLDCNT/BLDALPHA/BLDY，通过旧快照恢复比对。只写的滚动/仿射参数、音频 FIFO、DMA 和定时器相位、扫描线时序未获得通用无损恢复保证。
+
+Flash helper 仍由有边界的 RAM 替身处理；最终 CPU/画面恢复指令实际执行。另行运行原生 Flash helper 的 21 个假设用例，原保护/边界结论保持不变。Node 测试 **90/90**、生产构建通过，实验资源仍不进入 dist。
+
+报告：`experiments/real-menu/replay-restore-arm-result.json`、`replay-restore-thumb-result.json`。原先 `replay-save-result.json` 仍只描述上层保存/载入的局部测试，不能与新增的完整路径报告混淆。
+
+## v3：受控实机测试包
+
+新增 `experiments/real-menu/hardware-test/`：自制 ARM/VBlank 测试 ROM，显示帧计数、颜色和 RAM OK/FAIL，按 A 切换颜色/亮度；检查大部分 EWRAM、安全 IWRAM 区、全部调色板/OAM，以及三个混合/亮度寄存器。显示参数不按帧自动重写，以免掩盖恢复遗漏。代码带中文注释。
+
+已经完成构建、ROM 头校验、补丁安装、普通 VBlank 回调、内存哨兵与位图绘制的 Unicorn 冒烟检查；**尚未实机运行**。测试包位于工作目录 `recovery/rts-test-v3/ELinkRTSTest-v3-local.zip`，含已补丁的 1 MiB ROM、说明、源码和报告；不提交原厂私有二进制到 Git。
+
+首次试验只替换第 01 槽瓦里奥：起点 `0x40000`，旧长度 `0x840000`；测试镜像末尾 `0x140000`，快照范围 `0xE0000..0x13FFFF`，均在旧槽范围内，不接近下个游戏。用户先导出该槽 SAV 和引导/菜单，保留原 ROM。另从已校验的 run0006 旧窗口快照提取完整旧槽备份，四个取样与本次 map0000 相符，但不冒称刚进行全槽读取。
+
+步骤见 `experiments/real-menu/hardware-test/README.md`：先验证返回游戏，再保存、改变帧数/颜色、载入并确认回退及 RAM OK；首轮不做断电载入或商业游戏扩展。站点通用 RTS 开关及 `hardwareReady` 均保持关闭；用户授权的这一次手动替换试验不等于已具备公开发布条件。本地服务端口 5176，不推送、不部署。
 
 ## 实机地址检查回传（2026-12-06）
 

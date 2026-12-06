@@ -91,8 +91,13 @@ uc.hook_add(UC_HOOK_MEM_READ, mirror_read, begin=0x02040000, end=0x02040fff)
 uc.mem_write(0x04000130, struct.pack('<H', 0xf7))
 uc.reg_write(UC_ARM_REG_CPSR, 0x12)
 uc.reg_write(UC_ARM_REG_SP, 0x03007d00)
+if 'prepare_hotkey' in globals():
+    # 完整恢复回放在此植入可核对的游戏状态；普通启动回放仍走原入口。
+    hotkey_start = prepare_hotkey(globals())
+else:
+    hotkey_start = irq
 try:
-    uc.emu_start(irq, 0, count=3000000)
+    uc.emu_start(hotkey_start, 0, count=3000000)
 except Exception:
     print(f'IRQ replay stopped at PC={uc.reg_read(UC_ARM_REG_PC):#x}, controls={controls}', flush=True)
     raise

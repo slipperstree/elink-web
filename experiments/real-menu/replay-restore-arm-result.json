@@ -1,0 +1,79 @@
+{
+  "sourceInstructionSet": "ARM",
+  "factoryHash": "ee9e47844348448774abc2817651019354ceb12df910f6c3a44e171ff4cf4e7d",
+  "fixtureHash": "20aa84f9e273ca5034b2ccf6f3142a46b09f0be3c5249f57763bb279b7aaf473",
+  "compressedSramWindows": 1,
+  "excludedGameMemoryRanges": [
+    {
+      "address": "0x0203e2a0",
+      "length": 52,
+      "reason": "factory register workspace"
+    },
+    {
+      "address": "0x03007cc4",
+      "length": 60,
+      "reason": "configured BIOS/native IRQ stack"
+    }
+  ],
+  "saveThenResume": {
+    "cpuRegisters": true,
+    "cpsrIncludingThumbAndFlags": true,
+    "bankedRegistersSavedByFactory": true,
+    "memoryRegions": {
+      "0x2000000": true,
+      "0x3000000": true,
+      "0x5000000": true,
+      "0x6000000": true,
+      "0x7000000": true
+    },
+    "displayRegisters": 11
+  },
+  "differentStateThenLoad": {
+    "cpuRegisters": true,
+    "cpsrIncludingThumbAndFlags": true,
+    "bankedRegistersSavedByFactory": true,
+    "memoryRegions": {
+      "0x2000000": true,
+      "0x3000000": true,
+      "0x5000000": true,
+      "0x6000000": true,
+      "0x7000000": true
+    },
+    "displayRegisters": 11
+  },
+  "flashIntents": [
+    [
+      "erase",
+      655360
+    ],
+    [
+      "program",
+      655360
+    ],
+    [
+      "erase",
+      786432
+    ],
+    [
+      "program",
+      786432
+    ],
+    [
+      "erase",
+      917504
+    ],
+    [
+      "program",
+      917504
+    ]
+  ],
+  "hardwareReady": false,
+  "limitations": [
+    "BIOS IRQ calling convention modeled; no physical BIOS or scanline timing",
+    "Flash helpers bounded RAM stubs; SRAM windows modeled",
+    "No live audio FIFO, timer phase or DMA scheduler",
+    "Other exception-mode LR/SPSR are not saved by the factory path",
+    "IWRAM IRQ stack 03007CC4..03007CFF excluded; callback slots compared",
+    "Factory reserves EWRAM 0203E2A0..0203E2D3 (52 bytes); original game bytes there are not restored"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "patchedSha256": "306ac4b5741d9fd596f0ceadf6dbd5444c1b5c511149f3e536d24f82a3c7753e",
+  "bootToMain": true,
+  "nativeIrqAndGameCallbackInstalled": true,
+  "ordinaryVblankIncrementsCounter": true,
+  "ramSentinelsPass": true,
+  "bitmapDrawn": true,
+  "physicalTested": false,
+  "limitations": [
+    "IRQ event injected; no real display scanout or Flash erase/program"
+  ]
+}
