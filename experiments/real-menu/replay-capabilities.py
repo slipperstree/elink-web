@@ -10,7 +10,7 @@ parser.add_argument('--pydeps')
 args = parser.parse_args()
 if args.pydeps:
     sys.path.insert(0, args.pydeps)
-from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM, UC_HOOK_MEM_WRITE
+from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM, UC_HOOK_MEM_WRITE, UC_HOOK_CODE
 from unicorn.arm_const import *
 root = Path(__file__).resolve().parent
 report = json.loads((root / 'output/fixture.json').read_text(encoding='utf8'))
@@ -49,8 +49,20 @@ for flags in (0x1f, 0x4000001f):
     uc.mem_write(0x030059fd, b'\x01')
     uc.emu_start(0x03002758, 0x03002760, count=10)
     assert bytes(uc.mem_read(0x030059fd, 1)) == b'\x00'
+labels = []
+def draw_intercept(emu, address, size, data):
+    if address == 0x03000410:
+        labels.append(emu.reg_read(UC_ARM_REG_R2))
+        emu.reg_write(UC_ARM_REG_PC, emu.reg_read(UC_ARM_REG_LR))
+uc.hook_add(UC_HOOK_CODE, draw_intercept)
+for slot in (4, 5):
+    row = 0x0300556c + slot * 0x124
+    uc.reg_write(UC_ARM_REG_R4, row)
+    uc.reg_write(UC_ARM_REG_R8, 0x03000000)  # 旧的通用“金手指已关闭”位图，不应再使用。
+    uc.emu_start(0x030006a4, 0x030006c4, count=100)
+    assert labels[-1] == row + 12, (slot, labels)
 result = {'factoryHash': report['factoryHash'], 'fixtureHash': hashlib.sha256(rom).hexdigest(),
           'disabledMenuDispatchCases': results, 'leftRightCannotReenable': True,
-          'startupDisablesRegardlessOfPriorFlags': True, 'hardwareReady': False}
+          'startupDisablesRegardlessOfPriorFlags': True, 'disabledRowsUseTheirOwnLabels': True, 'hardwareReady': False}
 (root / 'output/replay-capabilities.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf8')
 print(json.dumps(result))

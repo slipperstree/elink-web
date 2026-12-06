@@ -1,6 +1,7 @@
 import ja from "./locales/ja.js";
 import zhHant from "./locales/zh-Hant.js";
 import { saveMessages } from "./locales/saves.js";
+import { rtsMessages } from './locales/rts.js';
 
 const messages = {
   en: {
@@ -359,7 +360,7 @@ const messages = {
 };
 messages.ja = ja;
 messages["zh-Hant"] = zhHant;
-for (const [language, extra] of Object.entries(saveMessages)) {
+for (const [language, extra] of [...Object.entries(saveMessages), ...Object.entries(rtsMessages)]) {
   const errors = { ...messages[language].errors, ...extra.errors };
   Object.assign(messages[language], extra, { errors });
 }

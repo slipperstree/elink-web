@@ -71,7 +71,7 @@ export function patchRealMenu(input, factory, { model = 3 } = {}) {
   const runtimeDisplayRestore = installDisplayRestore(bytes, layout);
   const runtimeState = Math.floor((0x08000000 + layout.resumeOffset + 0x28000) / 0x20000) * 0x20000 - 0x08000000;
   if (runtimeState !== layout.stateOffset || layout.stateOffset + 0x60000 !== bytes.length) throw new Error('realMenuLayout');
-  return { bytes, layout, report: { version: 4, title, factoryHash: factory.sourceHash, runtimeBootGuard, runtimeDisplayRestore, runtimeCapabilities,
+  return { bytes, layout, report: { version: 5, title, factoryHash: factory.sourceHash, runtimeBootGuard, runtimeDisplayRestore, runtimeCapabilities,
     model, menu: factory.menu, callbacks, genericFixes, edits,
     hotkey: 'L+R+Start', hardwareReady: false,
     limitations: ['尚未验证 RTS 实机擦写和保存/载入', '仅支持 Mits512M 与标准 ARM 入口',

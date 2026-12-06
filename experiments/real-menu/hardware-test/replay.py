@@ -9,8 +9,8 @@ from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM, UC_HOOK_MEM_WRITE, UC_HOOK_MEM
 from unicorn.arm_const import *
 
 out = Path(__file__).resolve().parents[1] / 'output/hardware-test'
-rom = (out / 'ELinkRTSTest-v4.gba').read_bytes()
 build = json.loads((out / 'build.json').read_text(encoding='utf8'))
+rom = (out / f'ELinkRTSTest-v{build["version"]}.gba').read_bytes()
 symbols = {line.split()[2]: int(line.split()[0], 16)
            for line in (out / 'symbols.txt').read_text().splitlines() if len(line.split()) == 3}
 assert struct.unpack_from('<I', rom)[0] & 0xff000000 == 0xea000000

@@ -31,13 +31,13 @@ local('真实原厂资源：入口、回调、菜单和快照布局一致，输�
   assert.equal(read32(bytes, 0x100), 0x03007ff4);
   // 运行时保护只替换原厂判断区的五条指令，其余资源逐字节保持原样。
   const actualMenu = bytes.subarray(layout.menuOffset, layout.menuOffset + assets.menu.length);
-  assert.deepEqual(actualMenu.subarray(0, 0xcc0), assets.menu.subarray(0, 0xcc0));
   const restoredMenu = actualMenu.slice();
   for (const [at, original, patched] of capabilityWords) {
     assert.equal(read32(actualMenu, at), patched);
     new DataView(restoredMenu.buffer).setUint32(at, original, true);
   }
   for (const at of capabilityBytes) { assert.equal(actualMenu[at], 0); restoredMenu[at] = 1; }
+  assert.deepEqual(restoredMenu.subarray(0, 0xcc0), assets.menu.subarray(0, 0xcc0));
   assert.deepEqual(restoredMenu.subarray(0xcd4), assets.menu.subarray(0xcd4));
   assert.deepEqual(result.report.runtimeDisplayRestore.registers, ['BLDALPHA']);
   assert.deepEqual(result.report.runtimeDisplayRestore.excludedWriteOnly, ['BLDY']);

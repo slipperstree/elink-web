@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ELink RTS simulated UI</title></head>
+<body><div id="app"></div><script type="module">
+// 测试专用页面：WebUSB 被本页的内存模拟器替换，不会请求或操作真实设备。
+import { UsbCart, directory } from './usb-device.js';
+import { PATCH_BY_SAVE_TYPE } from '../src/vendor/gba-save-patcher/js/patchers/sram-data.js';
+const boot = new Uint8Array(0x20000).fill(0x53);
+boot.set(new Uint8Array(await (await fetch('./fixtures/boot-prefix.bin')).arrayBuffer()));
+const menu = directory([{ address: 0x40000, length: 0x100000, title: 'RTS TEST SLOT' },
+  { address: 0x140000, length: 0x20000, title: 'NEIGHBOUR GAME' }], 0x03ff0000);
+menu.fill(255, 0x16000); menu[0x16000] = 0;
+const cart = new UsbCart(menu, boot, 3);
+Object.defineProperty(navigator, 'usb', { configurable: true,
+  value: { addEventListener() {}, async requestDevice() { return cart; } } });
+await import('../src/main.js');
+const badge = document.createElement('p');
+badge.textContent = 'SIMULATED USB — no real hardware';
+badge.style.cssText = 'position:fixed;bottom:0;left:0;background:#fff1b8;padding:4px 12px;z-index:100';
+document.body.append(badge);
+const panel = document.createElement('section');
+panel.style.cssText = 'margin-top:12px;padding:8px;border:1px dashed #aaa;display:flex;gap:8px;flex-wrap:wrap';
+for (const [text, length] of [['Use RTS source ROM', 0x80000], ['Use larger source ROM', 0x100000]]) {
+  const button = document.createElement('button'); button.textContent = text;
+  button.onclick = () => {
+    const input = document.querySelector('#rom-file'); if (!input) return;
+    const bytes = new Uint8Array(length).fill(255); bytes.set(boot.subarray(0, 192));
+    const view = new DataView(bytes.buffer); view.setUint32(0, 0xea00002e, true);
+    view.setUint32(0xc0, 0xeafffffe, true); view.setUint32(0x100, 0x03007ffc, true);
+    bytes.fill(0, 0xa0, 0xac); bytes.set(new TextEncoder().encode('RTS UI TEST'), 0xa0);
+    bytes[0xbe] = bytes[0xbf] = 0;
+    bytes[0xbd] = (-bytes.subarray(0xa0, 0xbd).reduce((sum, value) => sum + value, 0) - 0x19) & 255;
+    bytes.set(new TextEncoder().encode('EEPROM_V120\0'), 0x200);
+    PATCH_BY_SAVE_TYPE.EEPROM_V120.steps.forEach((step, i) => {
+      for (const [offset, value] of step.identifier.checks) bytes[0x1000 + i * 0x1000 + offset] = value;
+    });
+    const transfer = new DataTransfer(); transfer.items.add(new File([bytes], 'rts-ui-source.gba'));
+    input.files = transfer.files; input.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  panel.append(button);
+}
+document.body.append(panel);
+new MutationObserver(() => {
+  const dialog = document.querySelector('#operation-dialog');
+  if (dialog?.open && !dialog.contains(panel)) dialog.append(panel);
+  else if (!dialog?.open && panel.parentNode !== document.body) document.body.append(panel);
+}).observe(document.querySelector('#app'), { childList: true, subtree: true });
+</script></body></html>

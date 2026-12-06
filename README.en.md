@@ -1,5 +1,17 @@
 # elink-web
 
+> Local experimental branch: RTS is integrated into the main page but has not been deployed. The v4 hardware fixture passed on NDSL / ELink1 Mits512M; the main-page generation and write path still needs a hardware check.
+
+### Real-time save (local experiment)
+
+When adding or replacing a ROM, “Enable real-time save (experimental)” is off by default. The preview includes the menu, 384 KiB snapshot and alignment. Insufficient space blocks writing. RTS currently requires an identified **ELink1 Mits512M V3.39C**, with the entire allocation below 32 MiB. Other models and unsupported ROM entry points are blocked.
+
+Clicking Write applies the selected SRAM conversion first, then RTS, stores and checks the patched ROM in browser storage, writes it and forces readback verification. A download button is provided afterwards. Back up the original ROM, ordinary save, boot and menu first.
+
+Press **L+R+Start** in-game. Cheats and guides are disabled. Create a real-time save before loading one, and do not load snapshots from older patch versions. The factory runtime reserves 52 bytes of EWRAM; display, audio and game compatibility limitations remain.
+
+On first use, select your own original `ELINK.EXE` (2,932,224 bytes; SHA-256 `ee9e47844348448774abc2817651019354ceb12df910f6c3a44e171ff4cf4e7d`). It is verified and cached locally, never executed or uploaded. The production site does not distribute the EXE. Development mode can reuse the existing local experiment file.
+
 Use online: **[https://gbaelink.com](https://gbaelink.com)**
 
 Repository: [slipperstree/elink-web](https://github.com/slipperstree/elink-web) · Feedback: [Issues](https://github.com/slipperstree/elink-web/issues)

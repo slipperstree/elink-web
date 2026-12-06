@@ -10,20 +10,20 @@ here = Path(__file__).resolve().parent
 repo = here.parents[2]
 workspace = repo.parents[1]
 output = here.parent / 'output/hardware-test'
-destination = workspace / 'recovery/rts-test-v4'
+destination = workspace / 'recovery/rts-test-v5'
 destination.mkdir(parents=True, exist_ok=True)
 build = json.loads((output / 'build.json').read_text(encoding='utf8'))
 replay = json.loads((output / 'replay.json').read_text(encoding='utf8'))
-rom = (output / 'ELinkRTSTest-v4.gba').read_bytes()
+rom = (output / 'ELinkRTSTest-v5.gba').read_bytes()
 digest = hashlib.sha256(rom).hexdigest()
 assert digest == build['patchedSha256'] == replay['patchedSha256']
-assert len(rom) == 0x100000 and build['version'] == 4
-shutil.copy2(output / 'ELinkRTSTest-v4.gba', destination)
+assert len(rom) == 0x100000 and build['version'] == 5
+shutil.copy2(output / 'ELinkRTSTest-v5.gba', destination)
 shutil.copy2(output / 'build.json', destination)
 shutil.copy2(output / 'replay.json', destination)
-shutil.copy2(here / 'README-v4.md', destination / 'README.md')
+shutil.copy2(here / 'README-v5.md', destination / 'README.md')
 shutil.copy2(here / 'start-local.cmd', destination)
-(destination / 'SHA256SUMS.txt').write_text(f'{digest}  ELinkRTSTest-v4.gba\n', encoding='ascii')
+(destination / 'SHA256SUMS.txt').write_text(f'{digest}  ELinkRTSTest-v5.gba\n', encoding='ascii')
 
 # 已有旧窗口快照中包含整个第 01 槽；另存一份便于测试后还原，不加入轻量测试 ZIP。
 old = (workspace / 'recovery/run0006/window-16MiB.bin').read_bytes()
@@ -41,9 +41,9 @@ backup_info = {'source': 'recovery/run0006/window-16MiB.bin',
                'note': '测试前旧快照，取样与写 v3 前的 map0000 相符；不是当前测试槽的新读取。保留测试前另行导出的普通 SAV。'}
 (destination / 'slot01-backup-info.json').write_text(json.dumps(backup_info, ensure_ascii=False, indent=2) + '\n', encoding='utf8')
 
-archive = destination / 'ELinkRTSTest-v4-local.zip'
+archive = destination / 'ELinkRTSTest-v5-local.zip'
 with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as bundle:
-    for name in ('ELinkRTSTest-v4.gba', 'build.json', 'replay.json', 'README.md', 'SHA256SUMS.txt', 'start-local.cmd'):
+    for name in ('ELinkRTSTest-v5.gba', 'build.json', 'replay.json', 'README.md', 'SHA256SUMS.txt', 'start-local.cmd'):
         bundle.write(destination / name, name)
     for name in ('start.S', 'main.c', 'link.ld', 'build.mjs', 'replay.py', 'package.py', 'start-local.cmd'):
         bundle.write(here / name, 'source/' + name)
@@ -52,6 +52,6 @@ with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as bundle:
             bundle.write(repo / name, name)
 with zipfile.ZipFile(archive) as bundle:
     assert bundle.testzip() is None
-    assert hashlib.sha256(bundle.read('ELinkRTSTest-v4.gba')).hexdigest() == digest
+    assert hashlib.sha256(bundle.read('ELinkRTSTest-v5.gba')).hexdigest() == digest
 print(json.dumps({'archive': str(archive), 'romSha256': digest,
                   'oldSlot01Backup': str(backup_path), 'hardwareTested': False}))

@@ -20,7 +20,7 @@ for offset, original, patched in [(0xcc0, 0xe243cc68, 0xe243cc69), (0xcc4, 0xe25
                                   (0xcd0, 0x025ccf5d, 0x93530074)]:
     assert struct.unpack_from('<I', menu, offset)[0] == patched
     struct.pack_into('<I', original_menu, offset, original)
-for offset, original, patched in [(0x1970, 0xe92d4ff0, 0xe12fff1e), (0x21e8, 0xe92d4ff8, 0xe12fff1e),
+for offset, original, patched in [(0x06b8, 0xe1a02008, 0xe284200c), (0x1970, 0xe92d4ff0, 0xe12fff1e), (0x21e8, 0xe92d4ff8, 0xe12fff1e),
                                   (0x2758, 0x15c08491, 0xe5c05491), (0x27f0, 0xe3500004, 0xe35000ff),
                                   (0x2824, 0xe3500004, 0xe35000ff)]:
     assert struct.unpack_from('<I', menu, offset)[0] == patched

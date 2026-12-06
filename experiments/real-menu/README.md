@@ -91,3 +91,8 @@ python experiments/real-menu/replay-flash.py --pydeps "你的 Unicorn 包目录"
 ## 当前阶段补充
 
 Mits 运行时保护、最新验证结果与下一项实机步骤见 [RTS-PROGRESS-2026-12-06](../../docs/RTS-PROGRESS-2026-12-06.md)。上文阶段四的 Mits 保护缺失已由新阶段部分修正；错误几何的运行时保护仍未完成。
+
+
+## 2026-12-06 主页面本地集成
+
+v4 已获用户实机确认通过，v5 修正攻略禁用行文字。默认关闭的 RTS 已接入主页面，仅 Mits512M 低 32 MiB；旧离线写入断言仍保持拒绝。详见 [当前集成记录](../../docs/RTS-MAIN-INTEGRATION-2026-12-06.md) 与 [下一次实机步骤](hardware-test/README-v5.md)。尚未发布。

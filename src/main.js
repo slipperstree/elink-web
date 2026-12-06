@@ -2,6 +2,9 @@ import { diagnosticLog, journal, buildId, latestBackup, latestSaveBackup, listSa
 import { loadSaveFile, saveFilename } from "./save-file.js";
 import { inspectRomSave, patchRomToSram } from "./rom-save.js";
 import { savePatchedRom, loadPatchedRom, latestPatchedRom } from "./patched-roms.js";
+import { previewRomPreparation, prepareRomForWrite } from './rom-preparation.js';
+import { planRealMenu } from '../experiments/real-menu/layout.js';
+import { restoreRtsFactory, selectRtsFactory } from './rts-factory.js';
 import {
   defaultMenuTitle,
   encodeMenuTitle,
@@ -65,6 +68,8 @@ const state = {
   result: null,
   resultKind: "rom",
   resultPatchedRom: null,
+  rtsFactory: null,
+  rtsFactoryLoading: false,
   log: [],
   revision: 0,
 };
@@ -362,7 +367,7 @@ function resultBanner() {
     truncate: "deleteFinishBody",
     save: "saveFinishBody",
   }[state.resultKind];
-  return `<section class="notice ${failed ? "error" : "success"}" role="status"><h2>${label(titleKey)}</h2><p>${label(failed ? "recoveryBody" : bodyKey)}</p>${!failed && state.resultKind === "rom" && state.resultPatchedRom ? `<p>${label("romPatchSaved")}</p><button class="primary patched-rom-button" id="download-result-rom">${label("patchedRomDownload")}</button>` : ""}<button class="secondary" id="retry">${label("retry")}</button></section>`;
+  return `<section class="notice ${failed ? "error" : "success"}" role="status"><h2>${label(titleKey)}</h2><p>${label(failed ? "recoveryBody" : bodyKey)}</p>${!failed && state.resultKind === "rom" && state.resultPatchedRom ? `<p>${label(state.resultPatchedRom.sourceType === 'RTS' ? 'rtsRomSaved' : 'romPatchSaved')}</p><button class="primary patched-rom-button" id="download-result-rom">${label("patchedRomDownload")}</button>` : ""}<button class="secondary" id="retry">${label("retry")}</button></section>`;
 }
 
 async function connect(cold, reuse = false) {
@@ -637,8 +642,10 @@ function operationDetails(entry) {
       ${entry ? `<dt>${label("original")}</dt><dd>${escape(entry.title || t("untitled"))}</dd><dt>${label("originalSpace")}</dt><dd>${size(entry.length)}</dd>` : ""}
       ${preview ? `<dt>${label("newTitle")}</dt><dd data-new-title>${escape(preview.title)}</dd><dt>${label("requiredSpace")}</dt><dd>${size(preview.length)}</dd>` : ""}
       ${preview?.saveMetadata && !preview.error ? `<dt>${label('romSaveType')}</dt><dd>${escape(preview.saveMetadata.library || t('romSaveUnknown'))}${preview.saveMetadata.patched ? ' · '+label('romAlreadyPatched') : ''}</dd>` : ''}
+      ${preview?.rtsEnabled && preview.rtsLayout ? `<dt>${label('rtsSpace')}</dt><dd>${size(preview.rtsLayout.addedBytes)} · ${label('rtsSpaceIncludes')}</dd>` : ''}
     </dl>
     ${saveCompatibilityDetails()}
+    ${rtsOptions()}
     ${reason ? `<div class="replacement-result error" role="alert"><strong>${label(entry ? "cannotReplace" : "cannotWrite")}</strong><p>${escape(reason)}</p></div>` : ""}
     ${entry && state.plan ? `<div class="replacement-result success" role="status">${label("canReplace")}</div>` : ""}
   </section>`;
@@ -659,7 +666,67 @@ function truncateDetails(plan) {
 }
 
 function romWriteBlocked() {
-  return !state.plan || (state.plan.kind !== 'truncate' && state.preview?.saveMetadata && !state.preview.saveMetadata.compatible && !state.preview.saveDecision);
+  return !state.plan || (state.plan.kind !== 'truncate' && ((state.preview?.rtsEnabled && !state.rtsFactory) ||
+    (state.preview?.saveMetadata && !state.preview.saveMetadata.compatible && !state.preview.saveDecision)));
+}
+
+function rtsOptions() {
+  const preview = state.preview;
+  if (!preview?.sourceBytes) return '';
+  const supported = state.profile?.model === 3 && !state.profile.inferred;
+  return `<section class="rts-options"><label class="verify-option"><input type="checkbox" id="enable-rts" ${preview.rtsEnabled ? 'checked' : ''} ${!supported ? 'disabled' : ''}>${label('rtsEnable')}</label>
+    <p class="small muted">${label(supported ? 'rtsHint' : 'rtsUnsupportedModel')}</p>
+    ${preview.rtsEnabled ? `<p class="small ${state.rtsFactory ? 'success-text' : 'notice'}">${label(state.rtsFactory ? 'rtsFactoryReady' : state.rtsFactoryLoading ? 'rtsFactoryLoading' : 'rtsFactoryNeeded')}</p>
+      ${!state.rtsFactory ? `<label class="file-label" for="rts-factory-file">${label('rtsFactoryChoose')}</label><input type="file" id="rts-factory-file" accept=".exe" ${state.rtsFactoryLoading ? 'disabled' : ''}><p class="small muted">${label('rtsFactoryLocal')}</p>` : ''}` : ''}</section>`;
+}
+
+function replanSelectedRom() {
+  // 勾选阶段只计算完整占用；保留原文件，关闭 RTS 后恢复普通烧录计划。
+  const preview = state.preview;
+  if (!preview?.sourceBytes) return;
+  preview.error = null; state.error = null; state.plan = null;
+  try {
+    preview.rtsLayout = preview.rtsEnabled ? planRealMenu(preview.sourceBytes.length, state.profile?.model) : null;
+    preview.length = preview.rtsLayout?.imageLength ?? Math.ceil(preview.sourceBytes.length / menuLength) * menuLength;
+    const planned = previewRomPreparation(preview.sourceBytes, { menu: state.snapshot, profile: state.profile,
+      replaceSlot: state.replaceSlot, rtsEnabled: preview.rtsEnabled });
+    state.plan = { profile: state.profile, menu: state.snapshot.slice(), file: preview.sourceFile,
+      title: preview.title, allocation: planned.allocation };
+  } catch (error) { preview.error = error; }
+}
+
+function refreshRomDialog() {
+  // 资源异步校验会重绘弹窗，保留滚动位置以免选项跳到屏幕外。
+  if (!state.modal || state.busy) return;
+  const position = document.querySelector('#operation-dialog')?.scrollTop ?? 0;
+  renderDialog();
+  document.querySelector('#operation-dialog').scrollTop = position;
+}
+
+async function enableSelectedRts(enabled) {
+  if (state.busy || !state.preview?.sourceBytes || state.profile?.model !== 3 || state.profile.inferred) return;
+  state.preview.rtsEnabled = enabled;
+  if (enabled) state.verifyAfterWrite = true;
+  replanSelectedRom(); refreshRomDialog();
+  if (enabled && !state.rtsFactory && !state.rtsFactoryLoading) {
+    state.rtsFactoryLoading = true; refreshRomDialog();
+    try { state.rtsFactory = await restoreRtsFactory(); }
+    finally { state.rtsFactoryLoading = false; refreshRomDialog(); }
+  }
+}
+
+async function prepareSelectedRtsRom() {
+  // 确认写入后才打补丁；结果已经缓存并读回核对，再交给现有 USB 写入保护。
+  const preview = state.preview;
+  progress('preparingRts');
+  const result = await prepareRomForWrite(preview.sourceBytes, { menu: state.snapshot, profile: state.profile,
+    replaceSlot: state.replaceSlot, filename: preview.sourceFile.name, saveDecision: preview.saveDecision,
+    rtsEnabled: true, factory: state.rtsFactory });
+  const file = new File([result.bytes], result.name);
+  preview.file = file; preview.patchedRom = result.record; preview.saveMetadata = result.saveMetadata;
+  preview.saveDecision = 'patched';
+  state.plan = { profile: state.profile, menu: state.snapshot.slice(), file, title: preview.title,
+    allocation: result.allocation };
 }
 
 function saveCompatibilityDetails() {
@@ -712,7 +779,7 @@ function renderDialog() {
         ? `<div class="operation-progress" role="status"><span class="spinner"></span><h3>${label(state.phase)}</h3>${state.progress ? `<progress max="${state.progress.total}" value="${state.progress.done}"></progress><p class="mono small">${size(state.progress.done)} / ${size(state.progress.total)}</p>` : ""}<p class="muted">${label("busyNote")}</p></div>`
         : `${truncating ? truncateDetails(state.plan) : `<label class="file-label" for="rom-file">${label("file")}</label><input type="file" id="rom-file" accept=".gba"><p class="small muted">${escape(state.preview?.file.name || t("noFile"))}</p>${state.preview && !state.preview.error ? `<section class="menu-name-editor"><label class="file-label" for="menu-name">${label("menuName")}</label><input type="text" id="menu-name" value="${escape(state.preview.title)}" aria-describedby="menu-name-hint menu-name-error" autocomplete="off" spellcheck="false"><p id="menu-name-hint" class="small muted">${label("menuNameHint")}</p><p id="menu-name-error" class="small error-text" role="alert"></p><div class="menu-name-preview"><span class="small muted">${label("cartMenuPreview")}</span><canvas id="menu-title-preview" role="img"></canvas></div></section>` : ""}${operationDetails(entry)}`}
       ${state.error ? errorBanner() : ""}
-      ${truncating ? "" : `<label class="verify-option"><input type="checkbox" role="switch" id="verify-readback" ${state.verifyAfterWrite ? "checked" : ""}>${label("verifyAfterWrite")}</label>`}
+      ${truncating ? "" : `<label class="verify-option"><input type="checkbox" role="switch" id="verify-readback" ${state.verifyAfterWrite || state.preview?.rtsEnabled ? "checked" : ""} ${state.preview?.rtsEnabled ? 'disabled' : ''}>${label("verifyAfterWrite")}</label>`}
       <div class="dialog-actions"><button class="secondary" id="cancel-modal">${label("cancel")}</button><button class="primary ${truncating ? "danger-button" : ""}" id="write" ${romWriteBlocked() ? "disabled" : ""}>${truncating ? escape(t("confirmDelete", { count: state.plan.removed.length })) : label("confirmWrite")}</button></div>`
     }`;
   dialog.showModal();
@@ -764,6 +831,7 @@ function renderDialog() {
         const bytes=new Uint8Array(await file.arrayBuffer());
         if(revision!==state.revision || !state.modal)return;
         preview.saveMetadata=inspectRomSave(bytes);
+        preview.sourceBytes = bytes.slice(); preview.sourceFile = file; preview.rtsEnabled = false;
         preview.saveDecision=preview.saveMetadata.patchable?'patch':null;
         state.plan = {
           profile: state.profile,
@@ -812,18 +880,27 @@ function renderDialog() {
   document
     .querySelector("#verify-readback")
     ?.addEventListener("change", (event) => {
-      state.verifyAfterWrite = event.target.checked;
+      state.verifyAfterWrite = Boolean(state.preview?.rtsEnabled || event.target.checked);
     });
   document.querySelector("#write")?.addEventListener("click", writeOperation);
   document.querySelector('#patch-sram')?.addEventListener('click',()=>selectRomSaveDecision('patch'));
   document.querySelector('#keep-rom')?.addEventListener('click',()=>selectRomSaveDecision('original'));
+  document.querySelector('#enable-rts')?.addEventListener('change',event => enableSelectedRts(event.target.checked));
+  document.querySelector('#rts-factory-file')?.addEventListener('change', async event => {
+    const file = event.target.files[0];
+    if (!file || state.busy || state.rtsFactoryLoading) return;
+    state.rtsFactoryLoading = true; state.error = null; refreshRomDialog();
+    try { state.rtsFactory = await selectRtsFactory(file); }
+    catch (error) { state.error = error; }
+    finally { state.rtsFactoryLoading = false; refreshRomDialog(); }
+  });
 }
 
 async function writeOperation() {
   if (romWriteBlocked() || state.busy) return;
   let plan = state.plan;
   const device = state.device;
-  const verifyAfterWrite = plan.kind === "truncate" || state.verifyAfterWrite;
+  const verifyAfterWrite = plan.kind === "truncate" || state.verifyAfterWrite || Boolean(state.preview?.rtsEnabled);
   state.resultKind = plan.kind || "rom";
   state.busy = true;
   state.error = null;
@@ -831,7 +908,10 @@ async function writeOperation() {
   let usbStarted = false;
   progress("checking");
   try {
-    if(plan.kind !== 'truncate' && state.preview?.saveDecision==='patch') {
+    if (plan.kind !== 'truncate' && state.preview?.rtsEnabled) {
+      await prepareSelectedRtsRom();
+      plan = state.plan;
+    } else if(plan.kind !== 'truncate' && state.preview?.saveDecision==='patch') {
       await patchSelectedRom();
       plan=state.plan;
     }

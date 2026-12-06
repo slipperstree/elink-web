@@ -1176,3 +1176,5 @@ input[type="file"]::file-selector-button {
 #menu-title-preview[hidden] {
   display: none;
 }
+.rts-options { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #d8deeb; }
+.rts-options .verify-option { margin-top: 0; }
