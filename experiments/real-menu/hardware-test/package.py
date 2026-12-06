@@ -22,6 +22,7 @@ shutil.copy2(output / 'ELinkRTSTest-v4.gba', destination)
 shutil.copy2(output / 'build.json', destination)
 shutil.copy2(output / 'replay.json', destination)
 shutil.copy2(here / 'README-v4.md', destination / 'README.md')
+shutil.copy2(here / 'start-local.cmd', destination)
 (destination / 'SHA256SUMS.txt').write_text(f'{digest}  ELinkRTSTest-v4.gba\n', encoding='ascii')
 
 # 已有旧窗口快照中包含整个第 01 槽；另存一份便于测试后还原，不加入轻量测试 ZIP。
@@ -42,9 +43,9 @@ backup_info = {'source': 'recovery/run0006/window-16MiB.bin',
 
 archive = destination / 'ELinkRTSTest-v4-local.zip'
 with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as bundle:
-    for name in ('ELinkRTSTest-v4.gba', 'build.json', 'replay.json', 'README.md', 'SHA256SUMS.txt'):
+    for name in ('ELinkRTSTest-v4.gba', 'build.json', 'replay.json', 'README.md', 'SHA256SUMS.txt', 'start-local.cmd'):
         bundle.write(destination / name, name)
-    for name in ('start.S', 'main.c', 'link.ld', 'build.mjs', 'replay.py', 'package.py'):
+    for name in ('start.S', 'main.c', 'link.ld', 'build.mjs', 'replay.py', 'package.py', 'start-local.cmd'):
         bundle.write(here / name, 'source/' + name)
     for name in ('LICENSE', 'LICENSE-MIT', 'NOTICE', 'NOTICE.md', 'COPYING'):
         if (repo / name).is_file():
