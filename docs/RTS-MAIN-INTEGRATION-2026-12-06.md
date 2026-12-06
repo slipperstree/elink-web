@@ -31,3 +31,8 @@
 用主页面选择 `experiments/real-menu/output/hardware-test/ELinkRTSTest-source.gba`，在现有第 01 测试槽勾选 RTS 并写入，验证主页面完整链路及 v5 标题修正。步骤见 `experiments/real-menu/hardware-test/README-v5.md`。先保存新的快照再载入，禁止跨 v4/v5 复用旧快照。当前修改仅阶段性本地提交，仍需用户确认后才允许发布。
 
 原厂 52 字节 EWRAM 工作区及 IRQ 栈保留区、只写显示寄存器、音频 FIFO / 定时器相位等既有限制不因本轮集成消失。暂未扩展 Golden Sun 等非标准入口，也不支持 ELink2 RTS；不据此回到供电调查。
+
+
+## 后续用户确认与地址策略更新
+
+用户已确认主页面生成、写入及实机 RTS 测试通过。随后明确要求取消卡带前 32 MiB 限制，同时必须保留尾部存档区域保护。当前状态和边界测试见 [地址策略更新](RTS-ADDRESS-POLICY-2026-12-06.md)。上文低 32 MiB 限制及待测主页面描述是此前阶段记录。仍未推送或部署。

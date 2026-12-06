@@ -6,10 +6,10 @@ import { planRealMenu } from '../experiments/real-menu/layout.js';
 import { patchRealMenu } from '../experiments/real-menu/patch.js';
 
 function assertRtsScope(profile, allocation, layout) {
-  // 实机证据目前来自 Mits512M；高半区只有模式一致性，没有独立地址基线，暂不开放。
+  // 32 MiB 是单个 ROM 的映射窗口，不是卡带物理地址上限；尾部边界统一由 allocateRom 检查。
   if (profile?.model !== 3 || profile.window !== 0x04000000 || profile.inferred) throw new Error('realMenuModel');
   if (allocation.address < 0x40000 || allocation.address % 0x20000 ||
-      allocation.length !== layout.imageLength || allocation.address + allocation.length > 0x2000000)
+      allocation.length !== layout.imageLength)
     throw new Error('realMenuAddressScope');
 }
 

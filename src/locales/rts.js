@@ -1,7 +1,7 @@
 export const rtsMessages = {
   zh: {
     rtsEnable: '开启即时存档（实验）',
-    rtsHint: 'L+R+Start 打开菜单。当前仅支持 Mits512M 的低 32 MiB 区域；金手指和攻略暂不可用。请先备份原 ROM 和普通存档。',
+    rtsHint: 'L+R+Start 打开菜单。当前仅支持 Mits512M，金手指和攻略暂不可用。请先备份原 ROM 和普通存档；高地址 RTS 尚未实机验证。',
     rtsUnsupportedModel: '即时存档目前仅验证了一代 Mits512M，其他型号暂不开放。',
     rtsSpace: '即时存档额外空间', rtsSpaceIncludes: '包含菜单、快照和对齐空间',
     rtsFactoryReady: '原厂 RTS 资源已在本机校验通过。',
@@ -13,7 +13,7 @@ export const rtsMessages = {
     rtsRomSaved: '含即时存档补丁的 ROM 已保存在本机，可下载留存。首次运行请先即时保存，再进行即时载入。',
     errors: {
       realMenuModel: '当前即时存档仅支持已确认型号的一代 Mits512M。',
-      realMenuAddressScope: '当前即时存档仅验证低 32 MiB 区域，请选择前部槽位；高地址暂不开放。',
+      realMenuAddressScope: '即时存档地址未按 128 KiB 对齐，或布局超出允许范围。',
       realMenuEntry: '此 ROM 的入口暂不支持即时存档，也可能已经带有 RTS 补丁。可关闭即时存档继续普通烧录。',
       realMenuSize: '加入即时存档菜单与快照后超过 32 MiB，无法写入。',
       realMenuFactoryRequired: '请先选择并校验原厂 ELINK.EXE。',
@@ -33,7 +33,7 @@ export const rtsMessages = {
   },
   en: {
     rtsEnable: 'Enable real-time save (experimental)',
-    rtsHint: 'Open the menu with L+R+Start. Currently limited to the lower 32 MiB on Mits512M. Cheats and guides are unavailable. Back up your original ROM and save first.',
+    rtsHint: 'Open the menu with L+R+Start. Mits512M only; cheats and guides are unavailable. Back up your original ROM and save first. RTS at high addresses has not been hardware-tested.',
     rtsUnsupportedModel: 'RTS has only been tested on first-generation Mits512M cards. Other models are unavailable.',
     rtsSpace: 'Extra RTS space', rtsSpaceIncludes: 'menu, snapshot and alignment',
     rtsFactoryReady: 'Factory RTS resources verified locally.', rtsFactoryLoading: 'Verifying local RTS resources…',
@@ -44,7 +44,7 @@ export const rtsMessages = {
     rtsRomSaved: 'The RTS-patched ROM is stored locally and available to download. Create a real-time save before loading one for the first time.',
     errors: {
       realMenuModel: 'RTS currently requires an identified first-generation Mits512M card.',
-      realMenuAddressScope: 'RTS is limited to the lower 32 MiB. Choose an earlier game slot.',
+      realMenuAddressScope: 'The RTS allocation is not aligned to 128 KiB or is outside the allowed layout.',
       realMenuEntry: 'This ROM entry is unsupported or already RTS-patched. Turn RTS off to continue a normal write.',
       realMenuSize: 'The RTS menu and snapshot would exceed the 32 MiB ROM window.',
       realMenuFactoryRequired: 'Select and verify the original ELINK.EXE first.',
@@ -64,7 +64,7 @@ export const rtsMessages = {
   },
   'zh-Hant': {
     rtsEnable: '啟用即時存檔（實驗）',
-    rtsHint: 'L+R+Start 開啟選單。目前僅支援 Mits512M 的低 32 MiB 區域；金手指與攻略暫不可用。請先備份原 ROM 與一般存檔。',
+    rtsHint: 'L+R+Start 開啟選單。目前僅支援 Mits512M，金手指與攻略暫不可用。請先備份原 ROM 與一般存檔；高位址 RTS 尚未實機驗證。',
     rtsUnsupportedModel: '即時存檔目前僅驗證一代 Mits512M，其他型號暫不開放。',
     rtsSpace: '即時存檔額外空間', rtsSpaceIncludes: '包含選單、快照與對齊空間',
     rtsFactoryReady: '原廠 RTS 資源已在本機驗證。', rtsFactoryLoading: '正在驗證本機 RTS 資源…',
@@ -73,7 +73,7 @@ export const rtsMessages = {
     preparingRts: '正在準備即時存檔補丁並儲存 ROM…',
     rtsRomSaved: '即時存檔補丁 ROM 已儲存在本機，可下載保留。首次執行請先即時儲存，再載入。',
     errors: {
-      realMenuModel: '目前僅支援已確認型號的一代 Mits512M。', realMenuAddressScope: '即時存檔僅開放低 32 MiB，請選擇前部槽位。',
+      realMenuModel: '目前僅支援已確認型號的一代 Mits512M。', realMenuAddressScope: '即時存檔位址未按 128 KiB 對齊，或配置超出允許範圍。',
       realMenuEntry: '此 ROM 入口暫不支援或已帶有 RTS 補丁，可關閉即時存檔繼續一般寫入。', realMenuSize: '加入即時存檔後超過 32 MiB ROM 視窗。',
       realMenuFactoryRequired: '請先選擇並驗證原廠 ELINK.EXE。', realMenuFactoryFile: '請選擇大小符合的原廠 ELINK.EXE。',
       realMenuFactoryHash: '原廠檔案版本或校驗值不符，未使用資源。', realMenuFactoryUnverified: 'RTS 資源尚未驗證。',
@@ -85,7 +85,7 @@ export const rtsMessages = {
   },
   ja: {
     rtsEnable: 'リアルタイムセーブを有効にする（実験）',
-    rtsHint: 'L+R+Start でメニューを開きます。現在は Mits512M の下位 32 MiB のみ対応。チートと攻略は未対応です。元の ROM とセーブをバックアップしてください。',
+    rtsHint: 'L+R+Start でメニューを開きます。Mits512M のみ対応し、チートと攻略は未対応です。元の ROM とセーブをバックアップしてください。高位アドレスの RTS は実機未検証です。',
     rtsUnsupportedModel: 'RTS の実機確認は初代 Mits512M のみです。他の機種では利用できません。',
     rtsSpace: 'RTS の追加容量', rtsSpaceIncludes: 'メニュー・スナップショット・配置調整を含む',
     rtsFactoryReady: '純正 RTS リソースをローカルで検証しました。', rtsFactoryLoading: 'RTS リソースを検証中…',
@@ -94,7 +94,7 @@ export const rtsMessages = {
     preparingRts: 'RTS パッチを準備して ROM を保存中…',
     rtsRomSaved: 'RTS パッチ済み ROM をこのブラウザーに保存しました。ダウンロードできます。初回ロード前にリアルタイムセーブを作成してください。',
     errors: {
-      realMenuModel: 'RTS は機種を確認できた初代 Mits512M のみ対応しています。', realMenuAddressScope: 'RTS は下位 32 MiB のみ対応です。前方のスロットを選択してください。',
+      realMenuModel: 'RTS は機種を確認できた初代 Mits512M のみ対応しています。', realMenuAddressScope: 'RTS の配置が 128 KiB 境界に揃っていないか、許容範囲外です。',
       realMenuEntry: 'この ROM の開始命令は未対応、または RTS 適用済みです。RTS をオフにすれば通常の書き込みができます。', realMenuSize: 'RTS 追加後に 32 MiB を超えます。',
       realMenuFactoryRequired: '純正 ELINK.EXE を選択して検証してください。', realMenuFactoryFile: '対応するサイズの純正 ELINK.EXE を選択してください。',
       realMenuFactoryHash: '純正ファイルのバージョンまたはハッシュが一致しません。', realMenuFactoryUnverified: 'RTS リソースは未検証です。',

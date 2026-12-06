@@ -190,6 +190,9 @@ export function getRomSpace(menu, profile) {
   }
   const address = Math.ceil(end / menuLength) * menuLength;
   const limit = allocationLimit(profile, entries.length);
+  // 现有游戏也不能侵入随游戏数量向前扩展的存档保留区。
+  // 避免替换路径沿用已经越界的旧槽，仅凭“新 ROM 不大于旧 ROM”允许写入。
+  if (end > limit) throw new Error("layout");
   return {
     slot: entries.length,
     address,
